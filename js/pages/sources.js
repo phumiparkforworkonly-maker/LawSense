@@ -15,7 +15,7 @@
     const out = [];
     out.push(C().breadcrumb([{ href: '#/', label: 'หน้าแรก' }, { label: 'แหล่งอ้างอิง' }]));
     out.push(U.h('h1', { text: 'แหล่งอ้างอิง' }));
-    out.push(U.h('p', { class: 'muted', text: 'รายการแหล่งทั้งหมดที่ถูกใช้ในเว็บนี้ แยกประเภทและค้นหาได้ · เครื่องหมาย “ตรวจแล้ว” หมายถึงเปิดตรวจสอบจริงในเซสชันพัฒนา (2026-11-14)' }));
+    out.push(U.h('p', { class: 'muted', text: `รายการแหล่งทั้งหมดที่ถูกใช้ในเว็บนี้ แยกประเภทและค้นหาได้ · เครื่องหมาย “ตรวจแล้ว” หมายถึงเปิดตรวจสอบจริงในเซสชันพัฒนา (${U.verifiedDateRange() || 'ดูวันที่ตรวจของแต่ละแหล่งในรายการ'})` }));
 
     const fRow = U.h('div', { class: 'row tight mb-4 wrap-flex' });
     const q = U.h('input', { type: 'search', placeholder: 'ค้นหาแหล่งอ้างอิง…', style: { maxWidth: '320px' } });

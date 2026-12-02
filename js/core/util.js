@@ -182,4 +182,14 @@
     needs_verification: 'ยังไม่ได้ยืนยันตัวบทกับแหล่งทางการในเซสชันนี้ ใช้เป็นแนวทางเท่านั้น',
     summary_only: 'ไม่มีตัวบท มีเพียงสรุปสาระสำคัญ — โปรดเปิดตัวบทฉบับทางการจากลิงก์ด้านล่าง',
   };
+
+  /** ช่วงวันที่ตรวจตัวบทจริง — อ่านจาก verified_at ของมาตราที่เผยแพร่ ไม่ใช่ค่าคงที่
+      คืน "2026-11-14" ถ้าตรวจวันเดียว, "2026-11-14 ถึง 2026-12-02" ถ้าหลายวัน,
+      หรือ null ถ้า registry ยังไม่พร้อม (ผู้เรียกต้องเตรียมข้อความสำรองไว้) */
+  U.verifiedDateRange = function () {
+    const R = TLL.registry;
+    const dates = U.uniq(((R && R.articles) || []).map((a) => a.verified_at).filter(Boolean)).sort();
+    if (!dates.length) return null;
+    return dates.length === 1 ? dates[0] : `${dates[0]} ถึง ${dates[dates.length - 1]}`;
+  };
 })();

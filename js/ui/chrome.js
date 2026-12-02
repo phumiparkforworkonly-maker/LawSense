@@ -238,6 +238,6 @@
         U.h('div', { class: 'tiny', text: `มาตรา ${stats.articles} · เหตุการณ์ ${stats.scenarios} · โจทย์ ${stats.quiz} · ศัพท์ ${stats.glossary}` })),
       U.h('div', { class: 'tiny', style: { textAlign: 'right' } },
         U.h('div', {}, U.h('a', { href: '#/coverage', text: 'รายงานความครอบคลุม' }), ' · ', U.h('a', { href: '#/sources', text: 'แหล่งอ้างอิง' })),
-        U.h('div', { text: 'ตัวบทตรวจสอบเมื่อ 2026-11-14 ผ่าน ThaiDeka (สำนักงานศาลยุติธรรม)' }))));
+        U.h('div', { text: `ตัวบทตรวจสอบเมื่อ ${U.verifiedDateRange() || 'วันที่ระบุไว้ในแต่ละมาตรา'} ผ่าน ThaiDeka (สำนักงานศาลยุติธรรม)` }))));
   };
 })();

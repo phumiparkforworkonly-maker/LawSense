@@ -29,7 +29,7 @@
     out.push(U.h('div', { class: 'callout ' + (verified === R.articles.length ? 'ok' : 'warn') },
       TLL.icon(verified === R.articles.length ? 'checkCircle' : 'alert', 19),
       U.h('div', { class: 'co-body' },
-        U.h('strong', { text: `ตัวบท ${verified}/${R.articles.length} มาตราผ่านการตรวจสอบกับฐานข้อมูลกฎหมาย (ThaiDeka) เมื่อ 2026-11-14` }),
+        U.h('strong', { text: `ตัวบท ${verified}/${R.articles.length} มาตราผ่านการตรวจสอบกับฐานข้อมูลกฎหมาย (ThaiDeka) เมื่อ ${U.verifiedDateRange() || 'วันที่ระบุไว้ในแต่ละมาตรา'}` }),
         U.h('p', { class: 'mb-0 small', text: 'แต่ละมาตราระบุสถานะ verified / needs_verification / summary_only ไว้ชัดเจน และแนบลิงก์ราชกิจจานุเบกษากับระบบกฎหมายกลางกฤษฎีกาไว้ให้เทียบเคียง — ดูรายละเอียดที่หน้าความครอบคลุม' }),
         U.h('div', { class: 'btn-row mt-2' }, U.h('a', { class: 'btn sm ghost', href: '#/coverage' }, document.createTextNode('ดูรายงานความครอบคลุม'))))));
 
