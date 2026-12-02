@@ -197,29 +197,49 @@ function extractRelated(text, lawCode, selfId) {
   return [...found];
 }
 
+/* ---------- ชุดที่จะเผยแพร่: ไฟล์ใน data/laws ----------
+   CHUNKS เป็นตัวกำหนดว่ามาตราใด "นำเข้า" จริง
+   คลัง tools/raw อาจมีตัวบทที่ scrape เก็บไว้มากกว่านี้มาก (ดึงล่วงหน้าทั้งฉบับ)
+   มาตราที่ยังไม่ถูกประกาศที่นี่จะยังเป็น "คลังสำรอง" เสมอ —
+   ถ้านับรวมเข้าไป ตัวเลข coverage จะอ้างว่ามีมาตราทั้งที่เว็บไม่ได้เผยแพร่จริง */
+const CHUNKS = [
+  { law: 'pc', file: 'criminal-life-body.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับชีวิตและร่างกาย (ม.288-308)', filter: (a) => a.number >= 288 && a.number <= 308 },
+  { law: 'pc', file: 'criminal-property.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับทรัพย์ (ม.334-366)', filter: (a) => a.number >= 334 && a.number <= 366 },
+  { law: 'ccc', file: 'civil-tort.js', title: 'ประมวลกฎหมายแพ่งและพาณิชย์ — ละเมิด (ม.420-448)', filter: (a) => a.number >= 420 && a.number <= 448 },
+  { law: 'ccc', file: 'civil-sale.js', title: 'ประมวลกฎหมายแพ่งและพาณิชย์ — ซื้อขาย (ม.453-517)', filter: (a) => a.number >= 453 && a.number <= 517 },
+];
+const isPublished = (r) => CHUNKS.some((c) => c.law === r.law_code && c.filter({ number: r.number }));
+
 /* ---------- build ---------- */
 const articles = [];
 const problems = [];
 const integrityFail = [];
 const byLaw = {};
+// ตัวบทที่ scrape เก็บไว้แล้วแต่ยังไม่นับเป็น "นำเข้า" ไม่ว่าจะเพราะยังไม่ประกาศช่วงใน
+// data/structure.js หรือเพราะยังไม่อยู่ใน CHUNKS — ถือเป็นคลังสำรอง ไม่ใช่ข้อผิดพลาด
+// (ดู docs/ADDING-CONTENT.md หัวข้อ 2 สำหรับขั้นตอนนำเข้าทีละช่วง)
+const notImported = [];
 
 for (const r of recs) {
   const id = `${r.law_code}:${r.number}${r.suffix ? ' ' + r.suffix : ''}`;
   const place = placement[id];
-  if (!place) problems.push(`${id}: ไม่พบใน structure — เพิ่มช่วงมาตราใน data/structure.js`);
+  if (!place || !isPublished(r)) { notImported.push(id); continue; }
 
   const law = lawMeta[r.law_code] || {};
   const text = r.text || null;
   const ann = annotations[id] || {};
+  // วันที่ดึงจริงของมาตรานี้ — raw แต่ละไฟล์บันทึก fetched_at ไว้เอง
+  // ห้ามเหมารวมเป็น FETCH_DATE ของทั้งคลัง เพราะมาตราที่นำเข้าทีหลังจะอ้างวันที่ตรวจผิด
+  const fd = r.fetched_at || FETCH_DATE;
 
   /* --- sources --- */
   const sources = [];
   if (text) {
     sources.push({
-      type: 'statute', checked: true, checked_at: FETCH_DATE,
+      type: 'statute', checked: true, checked_at: fd,
       citation: `${law.name} ${law.short} มาตรา ${r.number}${r.suffix ? ' ' + r.suffix : ''} (ฉบับรวมแก้ไขล่าสุด)`,
       url: r.url,
-      note: `สำเนาตัวบทจาก ThaiDeka (deka.in.th) ฐานข้อมูลกฎหมายของสำนักงานศาลยุติธรรม — ดึงมาตรวจสอบจริงเมื่อ ${FETCH_DATE}`,
+      note: `สำเนาตัวบทจาก ThaiDeka (deka.in.th) ฐานข้อมูลกฎหมายของสำนักงานศาลยุติธรรม — ดึงมาตรวจสอบจริงเมื่อ ${fd}`,
     });
   }
   sources.push({
@@ -239,7 +259,7 @@ for (const r of recs) {
   const cases = (r.dikas || []).filter((d) => d.holding && d.holding.length > 40);
   const picked = pickDikas(cases);
   picked.forEach((d) => sources.push({
-    type: 'case', checked: true, checked_at: FETCH_DATE,
+    type: 'case', checked: true, checked_at: fd,
     number: d.number,
     citation: `คำพิพากษาศาลฎีกาที่ ${d.number}`,
     url: d.url,
@@ -281,7 +301,7 @@ for (const r of recs) {
     status: text ? 'verified' : (ann.plain_explanation ? 'summary_only' : 'needs_verification'),
     // สถานะความแน่นอนของ "คำอธิบาย" (แยกจากสถานะตัวบท) — ผู้เขียนคำอธิบายเป็นผู้กำหนด
     explanation_status: ann.status && ann.status !== 'verified' ? ann.status : null,
-    verified_at: text ? FETCH_DATE : null,
+    verified_at: text ? fd : null,
     verified_via: text ? 'ThaiDeka (deka.in.th) — ฐานข้อมูลกฎหมาย สำนักงานศาลยุติธรรม' : null,
     official_url: law.official_url,
     in_force_since: r.in_force_since,
@@ -359,7 +379,7 @@ const header = (name) => `/* ===================================================
    ${name}
    *** ไฟล์นี้สร้างอัตโนมัติโดย tools/build-data.mjs — ห้ามแก้ด้วยมือ ***
    แก้ไขที่: tools/raw/*.json (ตัวบท) หรือ data/annotations/*.json (คำอธิบาย)
-   ตัวบท: คัดจาก ThaiDeka (deka.in.th) เมื่อ ${FETCH_DATE}
+   ตัวบท: คัดจาก ThaiDeka (deka.in.th) — วันที่ดึงจริงดูรายมาตราที่ verified_at / checked_at
    ============================================================ */
 (function () {
   'use strict';
@@ -370,12 +390,7 @@ const header = (name) => `/* ===================================================
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
-const CHUNKS = [
-  { law: 'pc', file: 'criminal-life-body.js', title: 'ประมวลกฎหมายอาญา — ความผิดต่อชีวิตและร่างกาย (ม.288-300)', filter: (a) => a.number >= 288 && a.number <= 300 },
-  { law: 'pc', file: 'criminal-property.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับทรัพย์ (ม.334-366)', filter: (a) => a.number >= 334 && a.number <= 366 },
-  { law: 'ccc', file: 'civil-tort.js', title: 'ประมวลกฎหมายแพ่งและพาณิชย์ — ละเมิด (ม.420-448)', filter: (a) => a.number >= 420 && a.number <= 448 },
-  { law: 'ccc', file: 'civil-sale.js', title: 'ประมวลกฎหมายแพ่งและพาณิชย์ — ซื้อขาย (ม.453-517)', filter: (a) => a.number >= 453 && a.number <= 517 },
-];
+// CHUNKS ประกาศไว้ด้านบน (ส่วน "ชุดที่จะเผยแพร่") เพราะต้องใช้คัดกรองตั้งแต่ตอน build
 
 let written = 0;
 for (const c of CHUNKS) {
@@ -412,16 +427,27 @@ if (integrityFail.length) {
   console.log('\n[integrity] ✓ ตรวจสอบแล้วว่าการจัดวรรคทั้ง ' + articles.length + ' มาตราไม่ทำให้ตัวอักษรสูญหายหรือเปลี่ยนแปลง');
 }
 if (problems.length) { console.log('\n[problems]'); problems.forEach((p) => console.log('  - ' + p)); }
+if (notImported.length) {
+  console.log(`\n[reserve] ตัวบทที่ scrape เก็บไว้แล้วแต่ยังไม่ประกาศช่วงใน structure: ${notImported.length} มาตรา — คลังสำรอง พร้อมนำเข้า`);
+}
+
+// ช่วงวันที่ดึงจริงของมาตราที่ "นำเข้าแล้ว" เท่านั้น (raw ที่ยังเป็นคลังสำรองไม่นับ)
+const fetchDates = [...new Set(articles.map((a) => a.verified_at).filter(Boolean))].sort();
+const fetchLabel = fetchDates.length > 1
+  ? `${fetchDates[0]} ถึง ${fetchDates[fetchDates.length - 1]}`
+  : (fetchDates[0] || FETCH_DATE);
 
 fs.writeFileSync(path.join(ROOT, 'tools/build-report.json'), JSON.stringify({
   generated_at: new Date().toISOString(),
-  fetch_date: FETCH_DATE,
+  fetch_date: fetchLabel,
+  fetch_dates: fetchDates,
   articles: articles.length,
   annotated: annotatedCount,
   cases_total: articles.reduce((s, a) => s + a.sources.filter((x) => x.type === 'case').length, 0),
   coverage: gapReport,
   integrity_failures: integrityFail,
   problems,
+  scraped_not_imported: notImported.length,
 }, null, 2));
 
 if (CHECK_ONLY) process.exit(realGaps.length === 0 && problems.length === 0 && integrityFail.length === 0 ? 0 : 1);
