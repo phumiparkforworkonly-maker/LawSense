@@ -26,10 +26,12 @@
     let law = null;
     if (prefix) {
       const h = prefix.replace(/[\s.]/g, '');
-      if (h.indexOf('พ') >= 0 && h.indexOf('วิ') < 0) law = 'ccc';
-      else if (h.indexOf('อ') >= 0 && h.indexOf('พ') < 0) law = 'pc';
-      else if (h.indexOf('วิอ') >= 0) law = 'cpc';
+      // ต้องตรวจ "วิอ"/"วิพ" ก่อน เพราะ "ป.วิ.อ." มีอักษร อ.อ่าง
+      // ถ้าตรวจสาขา อ.อ่าง ก่อน จะจับ "ปวิอ" เป็น ป.อ. (pc) แล้วไม่ไปถึง cpc เลย
+      if (h.indexOf('วิอ') >= 0) law = 'cpc';
       else if (h.indexOf('วิพ') >= 0) law = 'ccp';
+      else if (h.indexOf('พ') >= 0) law = 'ccc';
+      else if (h.indexOf('อ') >= 0) law = 'pc';
     }
     let art = law ? R.findArticle(law, p.base, p.suffix) : null;
     if (!art && !law) {

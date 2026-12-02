@@ -130,7 +130,7 @@ for (const id in annotations) {
   if (!artById.has(id)) { E(`[annotation] ${id} (${an._file}): ไม่มีมาตรานี้ในฐาน`); continue; }
   if (an.text !== undefined) E(`[annotation] ${id}: ห้ามใส่ field "text" — ตัวบทมาจาก build`);
   if (an.heading !== undefined) W(`[annotation] ${id}: heading ใน annotation จะทับ heading ที่ตรวจทานแล้ว`);
-  const META_ONLY = Object.keys(an).filter((k) => !['_file', '_comment', 'status', 'sources', 'amendment_history', 'category', 'heading'].includes(k)).length === 0;
+  const META_ONLY = Object.keys(an).filter((k) => !['_file', '_comment', 'status', 'sources', 'amendment_history', 'category', 'heading', 'exclude_cases'].includes(k)).length === 0;
   if (!META_ONLY && (!an.plain_explanation || an.plain_explanation.length < 30)) E(`[annotation] ${id}: plain_explanation สั้นเกินไป/ไม่มี`);
   if (!Array.isArray(an.elements) || an.elements.length < 2) W(`[annotation] ${id}: elements ควรมี >= 2`);
   else an.elements.forEach((e, i) => {
@@ -138,6 +138,12 @@ for (const id in annotations) {
   });
   if (!Array.isArray(an.examples) || !an.examples.length) W(`[annotation] ${id}: ไม่มี examples`);
   if (an.status && !STATUS.has(an.status)) E(`[annotation] ${id}: status "${an.status}" ไม่ถูกต้อง`);
+  if (an.exclude_cases !== undefined) {
+    if (!Array.isArray(an.exclude_cases)) E(`[annotation] ${id}: exclude_cases ต้องเป็น array`);
+    else an.exclude_cases.forEach((n, i) => {
+      if (!/^\d{1,5}\/\d{4}$/.test(String(n))) E(`[annotation] ${id} exclude_cases[${i}]: "${n}" ไม่ถูกรูปแบบเลขฎีกา N/YYYY`);
+    });
+  }
   (an.sources || []).forEach((s, i) => checkSource(`annotation ${id} sources[${i}]`, s));
   annOk++;
 }

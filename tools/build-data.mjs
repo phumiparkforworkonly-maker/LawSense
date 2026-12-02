@@ -159,15 +159,34 @@ function extractPenalty(text) {
   // แบ่งเป็นวรรค แล้วหาเฉพาะวรรคที่มีระวางโทษ
   const clauses = t.split(/(?=\s+ถ้า\s)|(?=\s+ในกรณีที่\s)|(?=\s+ความผิดดังกล่าว\s)/);
   for (const c of clauses) {
-    const seg = [];
-    if (/ประหารชีวิต/.test(c)) seg.push('ประหารชีวิต');
-    if (/จำคุกตลอดชีวิต/.test(c)) seg.push('จำคุกตลอดชีวิต');
+    // เก็บโทษแต่ละสถานพร้อมตำแหน่ง เพื่อต่อกลับด้วย "คำเชื่อม" ที่ปรากฏจริงในตัวบท
+    // คำเชื่อมมีความหมายทางกฎหมาย: "และ" = ลงทั้งสองสถาน, "หรือ" = เลือกสถานใดสถานหนึ่ง
+    // การ join ด้วยช่องว่างเปล่าทำให้โทษบังคับรวม (ม.292 "จำคุก…และปรับ…")
+    // อ่านเหมือนกับโทษแบบเลือกได้ (ม.293 "จำคุก…หรือปรับ…")
+    const segs = [];
     const im = c.match(/จำคุก(?:ตั้งแต่)?[^,，]*?(?:ปี|เดือน)(?:ถึง[^,，]*?(?:ปี|เดือน))?/);
-    if (im) seg.push(im[0].trim());
+    if (im) segs.push({ s: im[0].trim(), at: im.index, end: im.index + im[0].length });
     const fi = c.match(/ปรับ(?:ตั้งแต่)?[^,，]*?บาท/);
-    if (fi) seg.push(fi[0].trim());
-    if (/ทั้งจำทั้งปรับ/.test(c) && !seg.some((s) => /ทั้งจำทั้งปรับ/.test(s))) seg.push('ทั้งจำทั้งปรับ');
-    if (seg.length) out.push(seg.join(' '));
+    if (fi) segs.push({ s: fi[0].trim(), at: fi.index, end: fi.index + fi[0].length });
+    const bo = c.indexOf('ทั้งจำทั้งปรับ');
+    if (bo >= 0) segs.push({ s: 'ทั้งจำทั้งปรับ', at: bo, end: bo + 15 });
+    segs.sort((a, b) => a.at - b.at);
+
+    // โทษสถานพิเศษที่ขึ้นต้นก่อน — ข้ามถ้า regex ของ "จำคุก" ครอบข้อความนั้นไว้แล้ว
+    // (เช่น ม.288 "ประหารชีวิต จำคุกตลอดชีวิต หรือจำคุกตั้งแต่สิบห้าปีถึงยี่สิบปี"
+    //  ที่ im กินตั้งแต่ "จำคุกตลอดชีวิต" ไปจนจบ ไม่งั้นจะพิมพ์ซ้ำสองครั้ง)
+    const imText = im ? im[0] : '';
+    const lead = [];
+    if (/ประหารชีวิต/.test(c) && !/ประหารชีวิต/.test(imText)) lead.push('ประหารชีวิต');
+    if (/จำคุกตลอดชีวิต/.test(c) && !/จำคุกตลอดชีวิต/.test(imText)) lead.push('จำคุกตลอดชีวิต');
+
+    let body = '';
+    for (let i = 0; i < segs.length; i++) {
+      if (i === 0) { body = segs[i].s; continue; }
+      body += (/และ/.test(c.slice(segs[i - 1].end, segs[i].at)) ? ' และ' : ' หรือ') + segs[i].s;
+    }
+    const line = [...lead, body].filter(Boolean).join(' ');
+    if (line) out.push(line);
   }
   return [...new Set(out)].slice(0, 4);
 }
@@ -256,7 +275,11 @@ for (const r of recs) {
   });
 
   // ฎีกาจริงที่อ้างถึงมาตรานี้ (คัดเฉพาะที่มีใจความ)
-  const cases = (r.dikas || []).filter((d) => d.holding && d.holding.length > 40);
+  // exclude_cases: ดัชนีของแหล่งบางทีผูกคำพิพากษาที่เพียง "อ้างถึง" มาตรานี้ผ่าน ๆ
+  // โดยใจความเป็นคนละเรื่อง ผู้เขียนคำอธิบายจึงสั่งยกเว้นได้ — เลขฎีกายังคงอยู่ใน
+  // tools/raw เสมอ ไม่ได้ลบหลักฐาน เพียงแต่ไม่แสดงเป็นแหล่งอ้างอิงของมาตรานี้
+  const excludedCases = new Set(ann.exclude_cases || []);
+  const cases = (r.dikas || []).filter((d) => d.holding && d.holding.length > 40 && !excludedCases.has(d.number));
   const picked = pickDikas(cases);
   picked.forEach((d) => sources.push({
     type: 'case', checked: true, checked_at: fd,
