@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- tools/drive.html — integration test: ขับ UI จริงแล้วรายงานผลลง #out
+     เปิดผ่านเซิร์ฟเวอร์: http://127.0.0.1:8765/tools/drive.html -->
+<html lang="th"><head><meta charset="utf-8"><title>drive</title>
+<link rel="stylesheet" href="../css/app.css"></head>
+<body>
+<header id="app-header"></header>
+<div id="app-body"><aside id="app-sidebar"></aside><main id="app-main"></main><aside id="app-side-panel"></aside></div>
+<nav id="bottom-nav"></nav><footer id="app-footer"></footer>
+<pre id="out" style="white-space:pre-wrap;font:12px monospace"></pre>
+
+<script src="../data/manifest.js"></script>
+<script src="../js/core/util.js"></script>
+<script src="../js/core/store.js"></script>
+<script src="../js/core/registry.js"></script>
+<script src="../js/core/search.js"></script>
+<script src="../js/core/linkify.js"></script>
+<script src="../js/core/vlist.js"></script>
+<script src="../js/core/router.js"></script>
+<script src="../js/ui/icons.js"></script>
+<script src="../js/ui/toast.js"></script>
+<script src="../js/ui/components.js"></script>
+<script src="../js/ui/chrome.js"></script>
+<script src="../js/svg/scenes.js"></script>
+<script src="../js/pages/home.js"></script>
+<script src="../js/pages/codex.js"></script>
+<script src="../js/pages/simulator.js"></script>
+<script src="../js/pages/quiz.js"></script>
+<script src="../js/pages/progress.js"></script>
+<script src="../js/pages/sources.js"></script>
+<script src="../js/pages/coverage.js"></script>
+<script>window.TLL_DATA_BASE = '../';</script>
+<script src="../js/app.js"></script>
+<script>
+const out = [];
+const log = (k, v) => { out.push((v ? 'PASS ' : 'FAIL ') + k); document.getElementById('out').textContent = out.join('\n'); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function ready() { return window.TLL && TLL.registry && TLL.registry.ready; }
+
+(async function drive() {
+  for (let i = 0; i < 100 && !ready(); i++) await wait(100);
+  log('boot: registry ready', ready());
+  if (!ready()) return;
+
+  /* ---- 1) linkify ---- */
+  const html = TLL.linkify.render('ความผิดตามมาตรา 288 และ ป.พ.พ. มาตรา 420 วรรคสอง กับมาตรา 9999');
+  log('linkify: ลิงก์มาตรา 288', html.includes('data-aid="pc:288"'));
+  log('linkify: ลิงก์ข้ามกฎหมาย ccc:420', html.includes('data-aid="ccc:420"'));
+  log('linkify: วรรคถูกจับ', html.includes('data-para='));
+  log('linkify: มาตราที่ไม่มี = missing', html.includes('law-ref missing'));
+
+  /* ---- 2) search ---- */
+  const r1 = TLL.search.query('ลักทรัพย์', { limit: 5 });
+  log('search: "ลักทรัพย์" ได้ผลและอันดับแรกคือ pc', r1.length > 0 && r1[0].law === 'pc');
+  const r2 = TLL.search.query('หลักทรัพย์', { limit: 5 });
+  log('search: "หลักทรัพย์" ไม่ปนกับลักทรัพย์', !r2.some((x) => x.type === 'article' && x.law === 'pc' && x.num === 334));
+  const r3 = TLL.search.query('453', { limit: 3 });
+  log('search: เลข 453 → ccc:453', r3.length && r3[0].id === 'ccc:453');
+
+  /* ---- 3) quiz play: ตอบครบชุดแล้วได้สรุป ---- */
+  const set = TLL.registry.quiz.filter((q) => q.level === 1).slice(0, 3);
+  log('quiz: มีโจทย์ระดับ 1', set.length === 3);
+  TLL.pages.quizPlay(set, { level: 1, category: 'mixed' });
+  await wait(60);
+  async function answerCurrent() {
+    const M = document.getElementById('app-main');
+    const opts = M.querySelectorAll('.q-option');
+    if (opts.length) { opts[0].click(); await wait(50); return true; }
+    const blanks = M.querySelectorAll('.fill-blank');
+    if (blanks.length) { blanks.forEach((b) => { b.value = 'x'; });
+      const b = [...M.querySelectorAll('button')].find((x) => x.textContent.trim() === 'ตรวจ'); if (b) b.click(); await wait(50); return true; }
+    const lefts = M.querySelectorAll('.match-col .match-item');
+    if (lefts.length) { const half = lefts.length / 2;
+      for (let i = 0; i < half; i++) { lefts[i].click(); lefts[half + i].click(); await wait(20); } await wait(50); return true; }
+    const orderBtn = [...M.querySelectorAll('button')].find((x) => /ตรวจลำดับ/.test(x.textContent));
+    if (orderBtn) { orderBtn.click(); await wait(50); return true; }
+    return false;
+  }
+  let opts = document.querySelectorAll('#app-main .q-option');
+  log('quiz: เรนเดอร์ตัวควบคุมโจทย์', await answerCurrent());
+  log('quiz: แสดงเฉลยหลังตอบ', !!document.querySelector('#app-main .callout.ok, #app-main .callout.danger'));
+  for (let i = 0; i < 2; i++) {
+    const nb = [...document.querySelectorAll('#app-main button')].find((b) => /ข้อถัดไป|ดูสรุปผล/.test(b.textContent));
+    if (nb) nb.click();
+    await wait(60);
+    await answerCurrent();
+  }
+  const nb2 = [...document.querySelectorAll('#app-main button')].find((b) => /ดูสรุปผล/.test(b.textContent));
+  log('quiz: ถึงข้อสุดท้าย', !!nb2);
+  if (nb2) nb2.click();
+  await wait(80);
+  log('quiz: หน้าสรุปมี ring คะแนน', !!document.querySelector('#app-main .ring'));
+
+  /* ---- 4) simulator: กรอกแล้วตรวจ ---- */
+  const sc = TLL.registry.scenarios[0];
+  TLL.pages.simPlay(sc.id);
+  await wait(60);
+  log('sim: เรนเดอร์ฉาก svg', !!document.querySelector('#app-main .scene-stage svg'));
+  const dots = document.querySelectorAll('#app-main .scene-dots button');
+  log('sim: จุดนำทางฉาก >= 3', dots.length >= 3);
+  if (dots[1]) { dots[1].click(); await wait(30); log('sim: เปลี่ยนฉากได้', document.querySelector('#app-main .scene-caption').textContent.startsWith('2/')); }
+  const tas = document.querySelectorAll('#app-main textarea');
+  log('sim: มีช่องกรอก 3 ช่อง', tas.length === 3);
+  tas[0].value = (sc.expected.facts || []).join('\n');
+  tas[1].value = (sc.expected.issues || []).join('\n');
+  tas[2].value = sc.expected.conclusion || '';
+  // เลือกมาตราเฉลยผ่าน picked set โดยตรงไม่ได้ → กดปุ่มตรวจแล้วดูว่าได้คะแนน
+  const chk = [...document.querySelectorAll('#app-main button')].find((b) => /ตรวจคำตอบ/.test(b.textContent));
+  chk.click();
+  await wait(80);
+  log('sim: แสดงผลคะแนนรวม', !!document.querySelector('#app-main .ring'));
+  log('sim: แสดงบล็อกเทียบข้อเท็จจริง', document.querySelectorAll('#app-main .answer-compare').length >= 2);
+  log('sim: แสดงหลักฐานอ้างอิง', !!document.querySelector('#app-main .source-item'));
+  const rec = TLL.store.all().scenarios[sc.id];
+  log('sim: บันทึกความคืบหน้า', !!rec && rec.done === true);
+
+  /* ---- 5) store: bookmark/read ---- */
+  const aid = 'pc:288';
+  TLL.store.toggleBookmark('articles', aid);
+  log('store: bookmark ทำงาน', TLL.store.isBookmarked('articles', aid));
+  TLL.store.markRead(aid);
+  log('store: markRead ทำงาน', TLL.store.isRead(aid));
+
+  /* ---- 6) svg ---- */
+  const svg = TLL.svg.renderScene({ scene: 'court', characters: [{ id: 'judge', role: 'ศาล', x: 500 }], objects: [{ id: 'gavel', x: 300, y: 430 }] });
+  log('svg: เรนเดอร์ฉาก court', svg.startsWith('<svg') && svg.includes('</svg>'));
+
+  /* ---- 7) side panel เปิดจากลิงก์มาตรา ---- */
+  TLL.router.go('#/law/pc/290');
+  await wait(120);
+  const ref = document.querySelector('#app-main a.law-ref[data-aid="pc:288"]');
+  log('panel: พบลิงก์มาตรา 288 ในหน้า 290', !!ref);
+  if (ref) {
+    ref.click();
+    await wait(80);
+    const panel = document.getElementById('slide-panel');
+    log('panel: เปิดแล้ว', panel && panel.classList.contains('open'));
+    log('panel: มี breadcrumb + ปุ่มย้อน', !!panel.querySelector('.breadcrumb') && !!panel.querySelector('.sp-head button'));
+    log('panel: แสดงตัวบทมาตรา 288', panel.textContent.includes('ผู้ใดฆ่าผู้อื่น'));
+    TLL.chrome.closePanel();
+    await wait(40);
+    log('panel: ปิดได้', !panel.classList.contains('open'));
+  }
+
+  log('DONE', true);
+  document.title = 'DRIVE-DONE fails=' + out.filter((x) => x.startsWith('FAIL')).length;
+})();
+</script>
+</body></html>

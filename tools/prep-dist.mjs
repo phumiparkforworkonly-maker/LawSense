@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+/* tools/prep-dist.mjs — คัดลอกเฉพาะไฟล์ที่เว็บใช้จริงลง dist/ สำหรับ deploy
+   (ไม่รวม tools/, docs/, raw JSON, annotation inputs, test harness)
+   ใช้งาน: node tools/prep-dist.mjs */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+
+function cp(src, dest) {
+  const s = path.join(ROOT, src);
+  const d = path.join(DIST, dest);
+  if (!fs.existsSync(s)) { console.warn('  [!] ข้าม (ไม่มีไฟล์):', src); return; }
+  fs.mkdirSync(path.dirname(d), { recursive: true });
+  fs.cpSync(s, d, { recursive: true });
+}
+
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(DIST, { recursive: true });
+
+cp('index.html', 'index.html');
+cp('css', 'css');
+cp('js', 'js');
+cp('data/manifest.js', 'data/manifest.js');
+cp('data/structure.js', 'data/structure.js');
+cp('data/sources.js', 'data/sources.js');
+cp('data/glossary.js', 'data/glossary.js');
+cp('data/laws', 'data/laws');
+cp('data/scenarios', 'data/scenarios');
+cp('data/quiz', 'data/quiz');
+
+/* ไฟล์เสริมสำหรับ static host */
+fs.writeFileSync(path.join(DIST, '_redirects'), '/*  /index.html  200\n');
+fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+
+/* สรุป */
+let bytes = 0, files = 0;
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p);
+    else { bytes += fs.statSync(p).size; files++; }
+  }
+})(DIST);
+console.log(`[dist] ${files} ไฟล์, ${(bytes / 1e6).toFixed(2)} MB → ${DIST}`);

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Thai Law Lab — เรียนกฎหมายไทยแบบโต้ตอบ</title>
+<meta name="description" content="เว็บเรียนกฎหมายไทยแบบ Interactive: ประมวลกฎหมายครบโครงสร้าง, Simulator เหตุการณ์พร้อมภาพ, Quiz ไล่ระดับ 5 ขั้น, ทุกคำอธิบายมีหลักฐานอ้างอิง">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2324466b' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M7 21h10M12 6 5 9m7-3 7 3M5 9 2 16a3.5 3.5 0 0 0 6 0zM19 9l-3 7a3.5 3.5 0 0 0 6 0z'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip-link" href="#app-main">ข้ามไปยังเนื้อหาหลัก</a>
+
+<header id="app-header"></header>
+
+<div id="app-body">
+  <aside id="app-sidebar" aria-label="สารบัญ"></aside>
+  <main id="app-main" tabindex="-1">
+    <div id="boot" class="loading-block">
+      <div class="spinner"></div>
+      <p id="boot-status" class="small mt-3">กำลังโหลดข้อมูลกฎหมาย…</p>
+    </div>
+  </main>
+  <aside id="app-side-panel" aria-label="แผงข้อมูลเสริม"></aside>
+</div>
+
+<nav id="bottom-nav" aria-label="เมนูล่าง"></nav>
+
+<footer id="app-footer"></footer>
+
+<!-- ===== manifest ข้อมูล (เพิ่มไฟล์ใหม่ที่นี่) ===== -->
+<script src="data/manifest.js"></script>
+
+<!-- ===== core ===== -->
+<script src="js/core/util.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/registry.js"></script>
+<script src="js/core/search.js"></script>
+<script src="js/core/linkify.js"></script>
+<script src="js/core/vlist.js"></script>
+<script src="js/core/router.js"></script>
+
+<!-- ===== ui ===== -->
+<script src="js/ui/icons.js"></script>
+<script src="js/ui/toast.js"></script>
+<script src="js/ui/components.js"></script>
+<script src="js/ui/chrome.js"></script>
+<script src="js/svg/scenes.js"></script>
+
+<!-- ===== pages ===== -->
+<script src="js/pages/home.js"></script>
+<script src="js/pages/codex.js"></script>
+<script src="js/pages/simulator.js"></script>
+<script src="js/pages/quiz.js"></script>
+<script src="js/pages/progress.js"></script>
+<script src="js/pages/sources.js"></script>
+<script src="js/pages/coverage.js"></script>
+
+<!-- ===== boot (โหลดไฟล์ข้อมูลตาม manifest แล้วเริ่มแอป) ===== -->
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- tools/probe.html?route=<hash> — หา element ที่กว้างกว่า viewport -->
+<html lang="th"><head><meta charset="utf-8"><title>probe</title>
+<link rel="stylesheet" href="../css/app.css"></head>
+<body>
+<header id="app-header"></header>
+<div id="app-body"><aside id="app-sidebar"></aside><main id="app-main"></main><aside id="app-side-panel"></aside></div>
+<nav id="bottom-nav"></nav><footer id="app-footer"></footer>
+<pre id="out" style="white-space:pre-wrap;font:11px monospace"></pre>
+<script src="../data/manifest.js"></script>
+<script src="../js/core/util.js"></script>
+<script src="../js/core/store.js"></script>
+<script src="../js/core/registry.js"></script>
+<script src="../js/core/search.js"></script>
+<script src="../js/core/linkify.js"></script>
+<script src="../js/core/vlist.js"></script>
+<script src="../js/core/router.js"></script>
+<script src="../js/ui/icons.js"></script>
+<script src="../js/ui/toast.js"></script>
+<script src="../js/ui/components.js"></script>
+<script src="../js/ui/chrome.js"></script>
+<script src="../js/svg/scenes.js"></script>
+<script src="../js/pages/home.js"></script>
+<script src="../js/pages/codex.js"></script>
+<script src="../js/pages/simulator.js"></script>
+<script src="../js/pages/quiz.js"></script>
+<script src="../js/pages/progress.js"></script>
+<script src="../js/pages/sources.js"></script>
+<script src="../js/pages/coverage.js"></script>
+<script>window.TLL_DATA_BASE = '../';</script>
+<script src="../js/app.js"></script>
+<script>
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const route = new URLSearchParams(location.search).get('route') || '#/';
+  for (let i = 0; i < 100 && !(window.TLL && TLL.registry && TLL.registry.ready); i++) await wait(100);
+  location.hash = route;
+  await wait(400);
+  const wq = +new URLSearchParams(location.search).get('w') || 0;
+  if (wq) { document.body.style.width = wq + 'px'; document.body.style.overflowX = 'visible'; await wait(200); }
+  const vw = wq || document.documentElement.clientWidth;
+  const bad = [];
+  document.querySelectorAll('*').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width > vw + 2 || r.right > vw + 2) {
+      const cs = getComputedStyle(el);
+      if (cs.position === 'fixed') return;
+      bad.push(`${el.tagName}.${(el.className || '').toString().slice(0, 40)} w=${Math.round(r.width)} right=${Math.round(r.right)} ws=${cs.whiteSpace}`);
+    }
+  });
+  document.getElementById('out').textContent = 'viewport=' + vw + '\n' + (bad.slice(0, 25).join('\n') || 'no overflow');
+  document.title = 'PROBE n=' + bad.length;
+})();
+</script>
+</body></html>

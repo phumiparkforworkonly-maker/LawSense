@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- tools/probe2.html?route=...&w=390 — วัด overflow ภายใน iframe กว้าง w px (media query ตอบตาม iframe) -->
+<html><head><meta charset="utf-8"><title>probe2</title></head>
+<body style="margin:0">
+<iframe id="f" style="border:0;display:block"></iframe>
+<pre id="out" style="white-space:pre-wrap;font:11px monospace"></pre>
+<script>
+const q = new URLSearchParams(location.search);
+const w = +(q.get('w') || 390), h = +(q.get('h') || 900);
+const f = document.getElementById('f');
+f.style.width = w + 'px'; f.style.height = h + 'px';
+f.src = '../index.html' + (q.get('route') || '#/');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  await wait(2500);
+  const d = f.contentDocument;
+  const bad = [];
+  d.querySelectorAll('*').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    const cs = f.contentWindow.getComputedStyle(el);
+    if (cs.position === 'fixed') return;
+    if (r.right > w + 2 || r.width > w + 2) {
+      bad.push(`${el.tagName}.${String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 46)} w=${Math.round(r.width)} right=${Math.round(r.right)} ws=${cs.whiteSpace} ow=${cs.overflowWrap}`);
+    }
+  });
+  const widths = ['#app-body','#app-main','#app-main > *','.narrow','.law-text','.law-text > div','.section-block','.source-item','.si-cite']
+    .map((sel)=>{const e=d.querySelector(sel); return sel+'='+(e?Math.round(e.getBoundingClientRect().width):'none');}).join(' ');
+  const sw = d.documentElement.scrollWidth;
+  document.getElementById('out').textContent = `iframe w=${w} scrollWidth=${sw}\n${widths}\n` + (bad.slice(0, 30).join('\n') || 'no overflow');
+  document.title = 'PROBE2 n=' + bad.length + ' sw=' + sw;
+})();
+</script>
+</body></html>
