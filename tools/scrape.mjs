@@ -45,6 +45,10 @@ function unescapeJsString(s) {
 }
 
 const WAIT = { v: 0 };   // global backoff gate so all workers slow down together on 429
+// 401/403 แปลว่าแหล่งข้อมูลปฏิเสธเรา (มักเป็น IP/WAF block) — การยิงซ้ำมีแต่จะทำให้บล็อกนานขึ้น
+// จึงหยุดทั้งกองทันทีแทนที่จะ retry ต่อ URL ตามปกติ (บทเรียนจากการรัน 2026-12-02:
+// script เดิมยิงซ้ำ 6 ครั้งต่อ URL ไปเรื่อย ๆ เกือบ 100 URL หลังโดนบล็อกแล้ว)
+const BLOCKED = { v: false };
 
 async function get(url, tries = 6) {
   let lastErr;
@@ -56,6 +60,12 @@ async function get(url, tries = 6) {
       const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'th-TH,th;q=0.9' }, signal: ctl.signal });
       clearTimeout(t);
       if (res.status === 404) return { status: 404, html: '' };
+      if (res.status === 401 || res.status === 403) {
+        BLOCKED.v = true;
+        const e = new Error('HTTP ' + res.status + ' — แหล่งข้อมูลปฏิเสธการเข้าถึง หยุดทั้งกอง');
+        e.fatal = true;
+        throw e;
+      }
       if (res.status === 429 || res.status >= 500) {
         // เคารพ Retry-Header ถ้ามี แล้วหน่วงทั้งกอง
         const ra = Number(res.headers.get('retry-after'));
@@ -67,6 +77,7 @@ async function get(url, tries = 6) {
       return { status: res.status, html: await res.text() };
     } catch (e) {
       lastErr = e;
+      if (e && e.fatal) throw e;              // บล็อกแล้ว — อย่าเสียเวลายิงซ้ำ
       await new Promise((r) => setTimeout(r, 600 * (i + 1)));
     }
   }
@@ -166,7 +177,7 @@ let done = 0, failed = 0;
 const queue = [...jobs];
 
 async function worker() {
-  while (queue.length) {
+  while (queue.length && !BLOCKED.v) {
     const job = queue.shift();
     const file = path.join(RAW_DIR, job.key + '.json');
     if (fs.existsSync(file)) { done++; continue; }
@@ -182,7 +193,7 @@ async function worker() {
         try {
           const d = await get(job.url + '/dekas');
           rec.dikas = d.status === 200 ? extractDikas(d.html).slice(0, 14) : [];
-        } catch { rec.dikas = []; }
+        } catch (e) { if (e && e.fatal) throw e; rec.dikas = []; }
       } else rec.dikas = [];
       fs.writeFileSync(file, JSON.stringify(rec, null, 1));
       done++;
@@ -197,4 +208,11 @@ async function worker() {
 }
 
 await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-console.log(`[scrape] เสร็จ — สำเร็จ ${done - failed}/${jobs.length}, ล้มเหลว ${failed}`);
+if (BLOCKED.v) {
+  console.log(`[scrape] หยุดกลางคัน — แหล่งข้อมูลตอบ 401/403 (น่าจะบล็อก IP) · ผ่านไป ${done}/${jobs.length} · เหลือค้าง ${queue.length} รายการ`);
+  console.log('[scrape] อย่าเพิ่งรันซ้ำทันที — รอสัก 24-48 ชม. แล้วยิง request เดียวก่อน (curl -sS -o /dev/null -w "%{http_code}" https://deka.in.th/) ว่าหายบล็อกหรือยัง');
+  console.log('[scrape] ไฟล์ที่ดึงสำเร็จแล้วถูกบันทึกไว้ครบ และรันซ้ำจะข้ามไฟล์ที่มีอยู่ จึงต่อจากเดิมได้เสมอ');
+  process.exitCode = 2;
+} else {
+  console.log(`[scrape] เสร็จ — สำเร็จ ${done - failed}/${jobs.length}, ล้มเหลว ${failed}`);
+}
