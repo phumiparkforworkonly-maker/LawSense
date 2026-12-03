@@ -6,9 +6,18 @@
   // ใส่ไว้ทั้งคู่เพื่อไม่ต้องสนว่าผู้ใช้จะเข้าทางไหน
   //
   // คำสั่ง build อยู่ในนี้ด้วย เพื่อให้เหมือนกันทั้งบน dashboard และบนเครื่อง dev
-  "$schema": "node_modules/wrangler/config-schema.json",
+  //
+  // หมายเหตุ: จงใจไม่ใส่ "$schema": "node_modules/wrangler/config-schema.json"
+  // เพราะโปรเจกต์นี้ไม่มี package.json และไม่มีการ npm install โฟลเดอร์ node_modules
+  // จึงไม่มีอยู่จริงใน CI การอ้าง path ที่ไม่มีอาจทำให้บาง tool แจ้งเตือนโดยไม่จำเป็น
+  // (wrangler อ่านค่าได้ปกติโดยไม่มี $schema)
   "name": "lawsense",
-  "compatibility_date": "2026-12-03",
+
+  // ใช้วันที่เก่าพอที่ wrangler ทุกเวอร์ชันจะรู้จัก แทนที่จะเป็นวันปัจจุบัน
+  // เพราะ image ของ CI อาจ pin wrangler เวอร์ชันเก่ากว่า ซึ่งถ้า compatibility_date
+  // ใหม่กว่าที่มันรู้จักจะ error ทันที สำหรับเว็บที่เป็น static assets ล้วน
+  // ค่านี้มีผลต่อพฤติกรรม runtime น้อยมาก จึงเลือกความปลอดภัยไว้ก่อน
+  "compatibility_date": "2025-01-01",
 
   "build": {
     // ไม่ต้อง npm install — tools/ ใช้เฉพาะโมดูล built-in ของ Node
