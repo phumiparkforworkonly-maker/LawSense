@@ -1,0 +1,80 @@
+name: Deploy to GitHub Pages
+
+# เว็บนี้เป็น static site ล้วน (ไม่มี build step แบบ bundler) และใช้ hash routing (#/law/pc/288)
+# จึงไม่ต้องมี server-side rewrite และ asset ทุกตัวอ้างแบบ relative (css/app.css ไม่ใช่ /css/app.css)
+# ซึ่งทำให้รันใต้ path ย่อย /LawSense/ ได้โดยไม่ต้องแก้ base path
+#
+# สิ่งที่ต้องทำครั้งเดียวในหน้าเว็บ GitHub (ทำผ่าน git ไม่ได้):
+#   Settings → Pages → Build and deployment → Source: เลือก "GitHub Actions"
+#
+# Payload ที่เผยแพร่คือ dist/ ซึ่งสร้างโดย tools/prep-dist.mjs — ห้าม publish ทั้ง repo root
+# เพราะจะเอา tools/, docs/ และ harness ทดสอบ (drive.html, probe.html) ขึ้นเว็บไปด้วย
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# ให้รันทีละ deployment เดียว กัน deploy ทับกันขณะยังเผยแพร่ไม่เสร็จ
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          # ไม่ต้อง npm install — ทุกสคริปต์ใช้เฉพาะโมดูล built-in ของ Node
+
+      # gate: ห้ามเผยแพร่ถ้าข้อมูลไม่ผ่านการตรวจ
+      # ทั้งสามตัว exit ไม่เป็น 0 เมื่อเจอปัญหา จึงทำให้ workflow ล้มและไม่มีการ deploy
+      - name: ตรวจความครบถ้วนของตัวบท (raw → data/laws ไม่ทำตัวอักษรหาย)
+        run: node tools/build-data.mjs --check
+
+      - name: ตรวจ schema / แหล่งอ้างอิง / เลขมาตราขาดหาย
+        run: node tools/validate.mjs
+
+      - name: ตรวจคำอธิบายเทียบกับตัวบทและฎีกาดิบ
+        run: node tools/check-annotations.mjs
+
+      - name: เตรียม dist (คัดเฉพาะไฟล์ runtime)
+        run: node tools/prep-dist.mjs
+
+      - name: ยืนยันว่า dist ไม่มีไฟล์ที่ไม่ควรเผยแพร่
+        run: |
+          set -e
+          for banned in tools docs tools/raw .netlify node_modules drive.html probe.html probe2.html skeleton-test.html; do
+            if [ -e "dist/$banned" ]; then
+              echo "::error::dist/ มี $banned ซึ่งไม่ควรเผยแพร่"
+              exit 1
+            fi
+          done
+          echo "✓ dist/ มีเฉพาะไฟล์ runtime"
+          ls dist
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
