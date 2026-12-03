@@ -9,6 +9,8 @@ ROUTES=(
   ""
   "#/law"
   "#/law/pc"
+  "#/law/pc/1"
+  "#/law/pc/3"
   "#/law/pc/59"
   "#/law/pc/68"
   "#/law/pc/78"
