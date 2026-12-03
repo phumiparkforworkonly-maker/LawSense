@@ -71,6 +71,13 @@
     });
 
     wireSearch();
+
+    /* Netlify แผน free ฉีด badge "Powered by Netlify" แบบ fixed ที่มุมล่างขวา
+       ซึ่งทับปุ่มสุดท้ายของ bottom nav บนมือถือพอดี — ตรวจจับแล้วยก nav ขึ้นเหนือมัน
+       ตรวจจาก <script> ที่ถูกฉีดเข้ามา ไม่ใช่จาก hostname เพื่อให้เครื่อง dev ไม่โดนด้วย */
+    if (document.querySelector('script[src*="/.netlify/scripts/hud"]')) {
+      document.body.classList.add('has-nf-badge');
+    }
   };
 
   CH.setActive = function (id) {

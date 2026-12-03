@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>viewport-test</title>
+<style>
+  body { margin: 0; font: 13px/1.6 monospace; background: #111; color: #ddd; }
+  #frame { display: block; border: 0; background: #fff; }
+  #report { padding: 10px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<!-- วัดว่าแอปมีองค์ประกอบไหนล้นความกว้าง viewport ที่กำหนดหรือไม่
+     ใช้ iframe same-origin เพื่อให้เข้าถึง contentDocument ได้
+     ผลลัพธ์เขียนลง #report เพื่อให้ headless --dump-dom อ่านออก -->
+<iframe id="frame" src="../index.html"></iframe>
+<div id="report">กำลังวัด…</div>
+<script>
+(function () {
+  var W = parseInt((location.search.match(/[?&]w=(\d+)/) || [])[1] || '390', 10);
+  var ROUTE = decodeURIComponent((location.search.match(/[?&]r=([^&]+)/) || [])[1] || '');
+  var THEME = (location.search.match(/[?&]t=(light|dark)/) || [])[1] || '';
+  var frame = document.getElementById('frame');
+  frame.style.width = W + 'px';
+  frame.style.height = '700px';
+  frame.src = '../index.html' + (THEME ? '?theme=' + THEME : '') + (ROUTE ? '#' + ROUTE : '');
+
+  function describe(el) {
+    var cls = (el.className && typeof el.className === 'string') ? '.' + el.className.trim().split(/\s+/).slice(0, 3).join('.') : '';
+    return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + cls;
+  }
+
+  function measure() {
+    var doc = frame.contentDocument;
+    if (!doc || !doc.body) return setTimeout(measure, 300);
+    // กันวัดหน้าผิด: ถ้า iframe ไม่ได้โหลดแอปจริง (เช่น 404) ให้รายงานเป็น ERROR
+    // ไม่ใช่ "ไม่ล้น" — บทเรียนจากครั้งที่ harness ชี้ path ผิดแล้วได้ผล pass ปลอม
+    if (!doc.getElementById('app-main')) {
+      document.getElementById('report').textContent =
+        '❌ iframe ไม่ได้โหลดแอป (ไม่มี #app-main) — ตรวจ src ของ iframe ก่อนเชื่อผล';
+      document.title = 'viewport-test LOAD-FAIL';
+      return;
+    }
+    var de = doc.documentElement;
+    var out = [];
+    out.push('viewport=' + W + 'px  scrollWidth=' + de.scrollWidth + 'px  ' +
+      (de.scrollWidth > W ? '❌ ล้น ' + (de.scrollWidth - W) + 'px' : '✓ ไม่ล้น'));
+    if (de.scrollWidth > W) {
+      var bad = [];
+      var all = doc.querySelectorAll('*');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        var r = el.getBoundingClientRect();
+        // องค์ประกอบที่ยื่นพ้นขอบขวาของ viewport และเป็นตัวการ (ไม่ใช่แค่ถูกดันตามพ่อแม่)
+        if (r.right > W + 1 && r.width > 40) {
+          var sw = el.scrollWidth, cw = el.clientWidth;
+          bad.push({
+            sel: describe(el),
+            right: Math.round(r.right),
+            w: Math.round(r.width),
+            selfOverflow: sw > cw + 1 ? (sw + '>' + cw) : ''
+          });
+        }
+      }
+      // เรียงจากขวาสุดไปซ้าย เอา 12 ตัวแรก
+      bad.sort(function (a, b) { return b.right - a.right; });
+      out.push('');
+      out.push('องค์ประกอบที่ยื่นพ้นขอบขวา (ขวาสุดก่อน):');
+      bad.slice(0, 12).forEach(function (b) {
+        out.push('  right=' + b.right + 'px w=' + b.w + 'px ' + b.sel + (b.selfOverflow ? '  [scroll ' + b.selfOverflow + ']' : ''));
+      });
+    }
+    document.getElementById('report').textContent = out.join('\n');
+    document.title = 'viewport-test ' + (de.scrollWidth > W ? 'OVERFLOW' : 'OK');
+  }
+  frame.addEventListener('load', function () { setTimeout(measure, 2500); });
+})();
+</script>
+</body>
+</html>

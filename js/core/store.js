@@ -146,8 +146,7 @@
   };
 
   /* ---------- theme ---------- */
-  const systemDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  S.effectiveTheme = () => state.theme || (systemDark() ? 'dark' : 'light');
+  S.effectiveTheme = () => state.theme || 'light';   // light เป็นค่าเริ่มต้น ผู้ใช้สลับเองได้และจำการเลือกไว้
   function applyTheme() { document.documentElement.setAttribute('data-theme', S.effectiveTheme()); }
   S.applyTheme = applyTheme;
   // ตั้งธีมทันทีตอน parse สคริปต์ เพื่อไม่ให้ flash ธีมผิดก่อน IDB พร้อม

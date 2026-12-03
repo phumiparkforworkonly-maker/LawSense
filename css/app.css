@@ -798,6 +798,45 @@ label.field > .hint { display: block; font-size: .78rem; color: var(--text-3); m
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+/* ============================================================
+   การปรับมือถือและการอ่าน (2026-12-03)
+   ============================================================ */
+
+/* Netlify แผน free ฉีด badge "Powered by Netlify" แบบ fixed ที่มุมล่างขวา
+   ซึ่งทับปุ่มสุดท้ายของ bottom nav บนมือถือพอดี chrome.js ตรวจจับ <script> ที่ถูกฉีด
+   แล้วเพิ่ม class has-nf-badge ให้ — เมื่อมีจึงยก nav ทั้งแถบขึ้นเหนือ badge
+   และชดเชย padding ล่างของเนื้อหากับตำแหน่ง toast ตามไปด้วย
+   (ตรวจจาก script tag ไม่ใช่ hostname เพื่อให้เครื่อง dev ที่ไม่มี badge ไม่โดนยก nav) */
+body.has-nf-badge #bottom-nav { bottom: 46px; }
+body.has-nf-badge #app-main { padding-bottom: calc(var(--bnav-h) + 46px + var(--sp-6)); }
+body.has-nf-badge #toast-host { bottom: calc(var(--bnav-h) + 46px + var(--sp-3)); }
+
+/* bottom nav: เป้าสัมผัสไม่ต่ำกว่า 46px, สถานะ active มีพื้นหลังรองรับ
+   (ไม่พึ่งสีอย่างเดียว เพื่อผู้ใช้ที่แยกสีไม่ได้), ป้ายชื่อยาวให้ตัดด้วย ellipsis
+   แทนการดันแถบให้ล้นจอ */
+#bottom-nav { box-shadow: 0 -8px 24px rgba(13, 27, 46, .07); }
+#bottom-nav a { min-height: 46px; margin: 5px 3px; border-radius: var(--r-md); font-size: .68rem; }
+#bottom-nav a.active { background: var(--brand-soft); }
+#bottom-nav a span {
+  max-width: 100%; padding: 0 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ความกว้างบรรทัดของการอ่าน: บนจอใหญ่ ตัวบทกฎหมายและคำอธิบายที่ยาวเต็มความกว้าง
+   ทำให้ตาลากกลับขึ้นบรรทัดใหม่ผิดเส้น จึงจำกัดไว้ที่ ~82 ตัวอักษร
+   (มือถือไม่จำกัด เพราะความกว้างจอใกล้เคียงค่านี้เองอยู่แล้ว) */
+@media (min-width: 900px) {
+  .law-text, .law-summary, .section-block { max-width: 82ch; }
+}
+
+/* หัวข้อหน้ามาตราบนจอแคบ: เว้นระยะหายใจให้ป้ายสถานะและปุ่มการกระทำ
+   ไม่เบียดกับชื่อเรื่อง */
+@media (max-width: 640px) {
+  .hero { padding: var(--sp-5) var(--sp-4); }
+  .btn-row { gap: var(--sp-2); }
+  .btn-row .btn { flex: 1 1 auto; justify-content: center; }
+}
+
 @media print {
   #app-header, #bottom-nav, #app-sidebar, #slide-panel, #panel-overlay, #toast-host, .btn-row { display: none !important; }
   body { background: #fff; color: #000; }
