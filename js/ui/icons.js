@@ -1,4 +1,4 @@
-/* Thai Law Lab — ui/icons.js
+/* LawSense — ui/icons.js
    ไอคอน SVG แบบ inline (stroke-based, ใช้ currentColor) */
 (function () {
   'use strict';

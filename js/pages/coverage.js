@@ -1,4 +1,4 @@
-/* Thai Law Lab — pages/coverage.js — หน้าความครอบคลุม + รายการที่ต้องตรวจสอบ */
+/* LawSense — pages/coverage.js — หน้าความครอบคลุม + รายการที่ต้องตรวจสอบ */
 (function () {
   'use strict';
   const TLL = (window.TLL = window.TLL || {});

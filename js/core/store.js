@@ -1,4 +1,4 @@
-/* Thai Law Lab — core/store.js
+/* LawSense — core/store.js
    สถานะผู้เรียน + การบันทึกถาวร (IndexedDB พร้อม try/catch, fallback เป็นหน่วยความจำ)
    ตามข้อกำหนด: ไม่ใช้ localStorage/sessionStorage */
 (function () {

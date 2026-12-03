@@ -1,4 +1,4 @@
-/* Thai Law Lab — pages/sources.js — หน้าแหล่งอ้างอิง + อรรถาภิธาน */
+/* LawSense — pages/sources.js — หน้าแหล่งอ้างอิง + อรรถาภิธาน */
 (function () {
   'use strict';
   const TLL = (window.TLL = window.TLL || {});

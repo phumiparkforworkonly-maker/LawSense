@@ -1,4 +1,4 @@
-/* Thai Law Lab — pages/codex.js
+/* LawSense — pages/codex.js
    หน้าประมวลกฎหมาย: ดัชนีกฎหมาย, tree + รายการมาตรา (virtual list), หน้ามาตราเต็ม, หน้าค้นหา */
 (function () {
   'use strict';

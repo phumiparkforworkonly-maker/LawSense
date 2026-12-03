@@ -1,4 +1,4 @@
-/* Thai Law Lab — ui/toast.js — การตอบกลับทุกการกระทำ */
+/* LawSense — ui/toast.js — การตอบกลับทุกการกระทำ */
 (function () {
   'use strict';
   const TLL = (window.TLL = window.TLL || {});

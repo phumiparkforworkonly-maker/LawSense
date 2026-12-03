@@ -1,4 +1,4 @@
-/* Thai Law Lab — ui/chrome.js
+/* LawSense — ui/chrome.js
    โครงเว็บ: header, nav, bottom-nav, sidebar, slide panel, กล่องค้นหา, footer */
 (function () {
   'use strict';
@@ -27,10 +27,10 @@
 
     /* header */
     U.clear(headerEl);
-    const brand = U.h('a', { class: 'brand-mark', href: '#/', 'aria-label': 'หน้าแรก Thai Law Lab' });
+    const brand = U.h('a', { class: 'brand-mark', href: '#/', 'aria-label': 'หน้าแรก LawSense' });
     brand.appendChild(TLL.icon('scale', 30));
     brand.appendChild(U.h('span', { class: 'brand-name' },
-      document.createTextNode('Thai Law Lab'),
+      document.createTextNode('LawSense'),
       U.h('small', { text: 'เรียนกฎหมายไทยแบบโต้ตอบ' })));
     headerEl.appendChild(brand);
 
@@ -241,7 +241,7 @@
     const stats = TLL.registry.stats;
     f.appendChild(U.h('div', { class: 'row justify-between wrap-flex' },
       U.h('div', {},
-        U.h('div', { class: 'strong', text: 'Thai Law Lab' }),
+        U.h('div', { class: 'strong', text: 'LawSense' }),
         U.h('div', { class: 'tiny', text: `มาตรา ${stats.articles} · เหตุการณ์ ${stats.scenarios} · โจทย์ ${stats.quiz} · ศัพท์ ${stats.glossary}` })),
       U.h('div', { class: 'tiny', style: { textAlign: 'right' } },
         U.h('div', {}, U.h('a', { href: '#/coverage', text: 'รายงานความครอบคลุม' }), ' · ', U.h('a', { href: '#/sources', text: 'แหล่งอ้างอิง' })),

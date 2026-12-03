@@ -1,4 +1,4 @@
-/* Thai Law Lab — pages/progress.js — dashboard ความคืบหน้า */
+/* LawSense — pages/progress.js — dashboard ความคืบหน้า */
 (function () {
   'use strict';
   const TLL = (window.TLL = window.TLL || {});

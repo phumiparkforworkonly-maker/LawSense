@@ -1,4 +1,4 @@
-/* Thai Law Lab — core/vlist.js
+/* LawSense — core/vlist.js
    Virtual list สำหรับรายการยาว (มาตราหลายร้อยรายการ) — เรนเดอร์เฉพาะที่มองเห็น */
 (function () {
   'use strict';

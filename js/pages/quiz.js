@@ -1,4 +1,4 @@
-/* Thai Law Lab — pages/quiz.js
+/* LawSense — pages/quiz.js
    ธนาคารโจทย์ 5 ระดับ · 6 รูปแบบ · กฎการสุ่มกระจายหัวข้อ · ปลดล็อกตามเกณฑ์ */
 (function () {
   'use strict';

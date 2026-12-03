@@ -1,4 +1,4 @@
-/* Thai Law Lab — pages/home.js */
+/* LawSense — pages/home.js */
 (function () {
   'use strict';
   const TLL = (window.TLL = window.TLL || {});

@@ -1,4 +1,4 @@
-/* Thai Law Lab — core/registry.js
+/* LawSense — core/registry.js
    รวมข้อมูลทุกไฟล์เข้าด้วยกัน, สร้าง index/tree, ตรวจสอบความสมบูรณ์ของข้อมูล
    ไฟล์ข้อมูลทุกไฟล์ push เข้า window.TLL_RAW เท่านั้น — registry ไม่รู้จักชื่อไฟล์ */
 (function () {

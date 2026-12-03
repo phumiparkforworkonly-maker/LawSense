@@ -1,4 +1,4 @@
-/* Thai Law Lab — pages/simulator.js
+/* LawSense — pages/simulator.js
    รายการเหตุการณ์ + เคสประจำวัน + สุ่มใหม่ + player แบบตรวจเทียบเฉลยรายหัวข้อ */
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-/* Thai Law Lab — js/app.js
+/* LawSense — js/app.js
    บูตแอป: โหลดไฟล์ข้อมูลตาม manifest → สร้าง registry → ต่อ router */
 (function () {
   'use strict';

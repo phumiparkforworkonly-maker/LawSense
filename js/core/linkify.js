@@ -1,4 +1,4 @@
-/* Thai Law Lab — core/linkify.js
+/* LawSense — core/linkify.js
    แปลง "มาตรา 288", "ป.พ.พ. มาตรา 420 วรรคสอง" ในข้อความให้เป็นลิงก์
    และขีดเส้นใต้ศัพท์กฎหมายจาก glossary กลางพร้อม tooltip */
 (function () {

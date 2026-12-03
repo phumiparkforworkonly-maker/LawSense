@@ -1,4 +1,4 @@
-/* Thai Law Lab — ui/components.js
+/* LawSense — ui/components.js
    ชิ้นส่วน UI ที่ใช้ซ้ำ: ป้ายสถานะ, บล็อกตัวบท, บล็อกหลักฐานอ้างอิง, การ์ดมาตรา ฯลฯ */
 (function () {
   'use strict';

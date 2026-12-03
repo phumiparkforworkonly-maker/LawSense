@@ -1,5 +1,5 @@
 /* ============================================================
-   Thai Law Lab — js/svg/scenes.js
+   LawSense — js/svg/scenes.js
    ระบบเทมเพลตภาพประกอบ (Flat Illustration) สำหรับ Simulator
 
    renderScene(spec) → SVG string

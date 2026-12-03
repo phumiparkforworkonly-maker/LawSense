@@ -1,4 +1,4 @@
-/* Thai Law Lab — core/search.js
+/* LawSense — core/search.js
    ค้นหา client-side สำหรับมาตราหลายร้อยรายการ + เหตุการณ์ + โจทย์ + ศัพท์
    ใช้ดัชนีที่สร้างครั้งเดียว (normalized substring + คะแนนความเกี่ยวข้อง) */
 (function () {

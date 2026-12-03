@@ -1,4 +1,4 @@
-# DATA-SCHEMA — สัญญาข้อมูลของ Thai Law Lab
+# DATA-SCHEMA — สัญญาข้อมูลของ LawSense
 
 เอกสารนี้คือ **สัญญา (contract)** ระหว่างโค้ดกับไฟล์ข้อมูล ทุกไฟล์ข้อมูลต้องทำตามนี้เป๊ะ
 ไม่งั้น `node tools/validate.mjs` จะฟ้อง

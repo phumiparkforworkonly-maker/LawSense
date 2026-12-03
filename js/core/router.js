@@ -1,4 +1,4 @@
-/* Thai Law Lab — core/router.js
+/* LawSense — core/router.js
    Hash router แบบง่าย: #/path/seg?query=value */
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-/* Thai Law Lab — core/util.js
+/* LawSense — core/util.js
    ตัวช่วย DOM, ข้อความไทย, เลขไทย, การจัดรูปแบบ */
 (function () {
   'use strict';
