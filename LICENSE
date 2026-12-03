@@ -1,0 +1,51 @@
+MIT License
+
+Copyright (c) 2026 Phumipark Bunyarit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+หมายเหตุ / Note on scope
+
+สัญญาอนุญาต MIT ข้างต้นครอบคลุม "โค้ด" ของโครงการนี้เท่านั้น
+The MIT licence above covers the SOFTWARE of this project only.
+
+ข้อมูลต่อไปนี้ **ไม่อยู่ใต้สัญญาอนุญาตนี้** และอยู่ใต้สถานะทางกฎหมายของตนเอง:
+The following are NOT covered by this licence and remain under their own status:
+
+1. ตัวบทกฎหมายไทยและคำพิพากษา — ไม่ถือเป็นงานอันมีลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์
+   พ.ศ. 2537 มาตรา 7
+   Thai statutory text and court decisions — not copyrightable under Section 7 of the
+   Thai Copyright Act B.E. 2537 (1994).
+
+2. ไฟล์ใน `tools/raw/` — เป็นสำเนาข้อมูลที่ดึงจากระบบสืบค้นคำพิพากษาของสำนักงานศาลยุติธรรม
+   (deka.in.th) เก็บไว้เพื่ออ้างอิงที่มา การรวบรวม/เรียบเรียงของแหล่งข้อมูลนั้นอาจมีสิทธิ
+   ของตนเอง ผู้ที่จะนำไปใช้ต่อควรตรวจสอบเงื่อนไขการใช้บริการของแหล่งข้อมูลก่อน
+   Files under `tools/raw/` — verbatim captures from the Thai Courts of Justice judgment
+   database (deka.in.th), retained as provenance. The source's own compilation may carry
+   separate rights; check the source's terms before redistributing.
+
+3. คำอธิบายรายมาตราที่ติดป้าย `needs_verification` — เป็นร่างที่สร้างโดยผู้ช่วย AI ยังไม่ผ่าน
+   การตรวจทานโดยนักกฎหมาย ไม่ใช่คำปรึกษาทางกฎหมาย
+   Annotations marked `needs_verification` — AI-drafted, not reviewed by a lawyer,
+   and not legal advice.
+
+ดูรายละเอียดเพิ่มเติมใน README.md หัวข้อ "ลิขสิทธิ์และที่มาของข้อมูล"
+See README.md, section "ลิขสิทธิ์และที่มาของข้อมูล" for details.
