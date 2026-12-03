@@ -1,24 +1,24 @@
 {
-  "at": "2026-12-02T18:01:46.283Z",
+  "at": "2026-12-03T03:27:17.088Z",
   "errors": [],
   "warnings": [
     "[article] ccc:492: related \"ccc:333\" ไม่พบในชุดนี้ (อาจอยู่ในช่วงที่ยังไม่ได้นำเข้า)",
     "[article] ccc:442: related \"ccc:223\" ไม่พบในชุดนี้ (อาจอยู่ในช่วงที่ยังไม่ได้นำเข้า)"
   ],
   "info": [
-    "annotations: 154/154 มาตรา",
-    "คำอธิบายที่ผู้เขียนติดป้ายรอตรวจสอบ: 26 มาตรา (ccc:456, ccc:463, ccc:474, ccc:483, ccc:431, ccc:439, ccc:441, ccc:442, pc:292, pc:293, pc:301, pc:302, pc:303, pc:304, pc:305, pc:306, pc:307, pc:308, pc:346, pc:347, pc:348, pc:349, pc:351, pc:355, pc:357, pc:360 ทวิ)",
+    "annotations: 182/182 มาตรา",
+    "คำอธิบายที่ผู้เขียนติดป้ายรอตรวจสอบ: 54 มาตรา (ccc:456, ccc:463, ccc:474, ccc:483, ccc:431, ccc:439, ccc:441, ccc:442, pc:309, pc:310, pc:310 ทวิ, pc:311, pc:312, pc:312 ตรี, pc:312 ทวิ, pc:313, pc:314, pc:315, pc:316, pc:317, pc:318, pc:319, pc:320, pc:321, pc:322, pc:323, pc:324, pc:325, pc:326, pc:327, pc:328, pc:329, pc:330, pc:331, pc:332, pc:333, pc:292, pc:293, pc:301, pc:302, pc:303, pc:304, pc:305, pc:306, pc:307, pc:308, pc:346, pc:347, pc:348, pc:349, pc:351, pc:355, pc:357, pc:360 ทวิ)",
     "scenarios: 40 เรื่อง, 10 หมวด — property-crime:6, life:3, body:3, tort:5, contract:6, consumer:4, traffic:4, labour:3, cyber:3, family:3",
     "quiz: 175 ข้อ — L1:40 L2:40 L3:40 L4:22 L5:33",
     "quiz types: mcq:87, truefalse:18, fill:18, match:12, order:6, analysis:34",
     "glossary: 160 คำ",
-    "integrity: ✓ ตัวบททั้ง 154 มาตรายังคงตัวอักษรครบถ้วนหลังจัดวรรค",
+    "integrity: ✓ ตัวบททั้ง 182 มาตรายังคงตัวอักษรครบถ้วนหลังจัดวรรค",
     "sources กลาง: 6 รายการ"
   ],
   "coverage": [
     {
       "title": "ภาค 2 ความผิด",
-      "have": 54,
+      "have": 79,
       "expected": 260,
       "state": "partial",
       "missing": [
@@ -202,32 +202,7 @@
         "pc:284",
         "pc:285",
         "pc:286",
-        "pc:287",
-        "pc:309",
-        "pc:310",
-        "pc:311",
-        "pc:312",
-        "pc:313",
-        "pc:314",
-        "pc:315",
-        "pc:316",
-        "pc:317",
-        "pc:318",
-        "pc:319",
-        "pc:320",
-        "pc:321",
-        "pc:322",
-        "pc:323",
-        "pc:324",
-        "pc:325",
-        "pc:326",
-        "pc:327",
-        "pc:328",
-        "pc:329",
-        "pc:330",
-        "pc:331",
-        "pc:332",
-        "pc:333"
+        "pc:287"
       ],
       "kind": "part",
       "law": "pc"
@@ -272,6 +247,42 @@
       "title": "หมวด 4 ความผิดฐานทอดทิ้งเด็ก คนป่วยเจ็บหรือคนไร้ความสามารถ",
       "have": 3,
       "expected": 3,
+      "state": "complete",
+      "missing": [],
+      "kind": "chapter",
+      "law": "pc"
+    },
+    {
+      "title": "ลักษณะ 11 ความผิดเกี่ยวกับเสรีภาพและชื่อเสียง",
+      "have": 25,
+      "expected": 25,
+      "state": "complete",
+      "missing": [],
+      "kind": "title",
+      "law": "pc"
+    },
+    {
+      "title": "หมวด 1 ความผิดต่อเสรีภาพ",
+      "have": 16,
+      "expected": 16,
+      "state": "complete",
+      "missing": [],
+      "kind": "chapter",
+      "law": "pc"
+    },
+    {
+      "title": "หมวด 2 ความผิดฐานเปิดเผยความลับ",
+      "have": 4,
+      "expected": 4,
+      "state": "complete",
+      "missing": [],
+      "kind": "chapter",
+      "law": "pc"
+    },
+    {
+      "title": "หมวด 3 ความผิดฐานหมิ่นประมาท",
+      "have": 8,
+      "expected": 8,
       "state": "complete",
       "missing": [],
       "kind": "chapter",
@@ -1659,10 +1670,10 @@
   ],
   "counts": {
     "laws": 8,
-    "articles": 154,
+    "articles": 182,
     "scenarios": 40,
     "quiz": 175,
     "glossary": 160,
-    "annotations": 154
+    "annotations": 182
   }
 }

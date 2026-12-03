@@ -223,6 +223,7 @@ function extractRelated(text, lawCode, selfId) {
    ถ้านับรวมเข้าไป ตัวเลข coverage จะอ้างว่ามีมาตราทั้งที่เว็บไม่ได้เผยแพร่จริง */
 const CHUNKS = [
   { law: 'pc', file: 'criminal-life-body.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับชีวิตและร่างกาย (ม.288-308)', filter: (a) => a.number >= 288 && a.number <= 308 },
+  { law: 'pc', file: 'criminal-freedom.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับเสรีภาพและชื่อเสียง (ม.309-333)', filter: (a) => a.number >= 309 && a.number <= 333 },
   { law: 'pc', file: 'criminal-property.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับทรัพย์ (ม.334-366)', filter: (a) => a.number >= 334 && a.number <= 366 },
   { law: 'ccc', file: 'civil-tort.js', title: 'ประมวลกฎหมายแพ่งและพาณิชย์ — ละเมิด (ม.420-448)', filter: (a) => a.number >= 420 && a.number <= 448 },
   { law: 'ccc', file: 'civil-sale.js', title: 'ประมวลกฎหมายแพ่งและพาณิชย์ — ซื้อขาย (ม.453-517)', filter: (a) => a.number >= 453 && a.number <= 517 },

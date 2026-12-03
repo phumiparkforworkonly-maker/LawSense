@@ -12,6 +12,7 @@ window.TLL_MANIFEST = {
   /* ตัวบทกฎหมาย (สร้างโดย tools/build-data.mjs) */
   laws: [
     'data/laws/criminal-life-body.js',
+    'data/laws/criminal-freedom.js',
     'data/laws/criminal-property.js',
     'data/laws/civil-tort.js',
     'data/laws/civil-sale.js',
