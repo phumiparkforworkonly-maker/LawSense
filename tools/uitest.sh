@@ -11,6 +11,8 @@ ROUTES=(
   "#/law/pc"
   "#/law/pc/1"
   "#/law/pc/3"
+  "#/law/pc/33"
+  "#/law/pc/56"
   "#/law/pc/59"
   "#/law/pc/68"
   "#/law/pc/78"

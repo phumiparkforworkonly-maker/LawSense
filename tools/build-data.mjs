@@ -223,6 +223,7 @@ function extractRelated(text, lawCode, selfId) {
    ถ้านับรวมเข้าไป ตัวเลข coverage จะอ้างว่ามีมาตราทั้งที่เว็บไม่ได้เผยแพร่จริง */
 const CHUNKS = [
   { law: 'pc', file: 'criminal-general-provisions.js', title: 'ประมวลกฎหมายอาญา — บทนิยามและการใช้กฎหมายอาญา (ม.1-17)', filter: (a) => a.number >= 1 && a.number <= 17 },
+  { law: 'pc', file: 'criminal-punishment.js', title: 'ประมวลกฎหมายอาญา — โทษ วิธีการเพื่อความปลอดภัย และการเพิ่มลดโทษ (ม.18-58)', filter: (a) => a.number >= 18 && a.number <= 58 },
   { law: 'pc', file: 'criminal-liability.js', title: 'ประมวลกฎหมายอาญา — ความรับผิดในทางอาญา (ม.59-79)', filter: (a) => a.number >= 59 && a.number <= 79 },
   { law: 'pc', file: 'criminal-general-liability.js', title: 'ประมวลกฎหมายอาญา — การพยายาม ตัวการและผู้สนับสนุน และความผิดหลายบท/หลายกรรม (ม.80-91)', filter: (a) => a.number >= 80 && a.number <= 91 },
   { law: 'pc', file: 'criminal-general-prescription.js', title: 'ประมวลกฎหมายอาญา — การกระทำความผิดอีก อายุความ และความผิดลหุโทษ (ม.92-106)', filter: (a) => a.number >= 92 && a.number <= 106 },
