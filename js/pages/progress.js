@@ -129,14 +129,19 @@
       out.push(tw);
     }
 
-    out.push(U.h('div', { class: 'btn-row mt-6' },
-      U.h('button', {
-        class: 'btn', type: 'button',
-        onclick: () => {
-          if (!confirm('ล้างความคืบหน้าทั้งหมดในเครื่องนี้? (บุ๊กมาร์ก, การอ่าน, คะแนน)')) return;
-          st.reset(); TLL.toast('ล้างความคืบหน้าแล้ว', 'ok'); P.progress();
-        },
-      }, TLL.icon('refresh', 15), document.createTextNode('ล้างความคืบหน้า'))));
+    const resetBtn = U.h('button', {
+      class: 'btn', type: 'button',
+      onclick: () => {
+        if (!confirm('ล้างความคืบหน้าทั้งหมดในเครื่องนี้? (บุ๊กมาร์ก, การอ่าน, คะแนน)')) return;
+        // รอผลเขียนลง IndexedDB จริงก่อนแจ้งผู้ใช้ — เดิม toast "สำเร็จ" เด้งทันที
+        // โดยไม่รู้ว่า transaction จะเสร็จหรือล้มเหลว และปุ่มกดซ้ำได้ระหว่างนั้น
+        C().withPending(resetBtn, () => st.reset(), 'กำลังล้าง…').then((ok) => {
+          TLL.toast(ok ? 'ล้างความคืบหน้าแล้ว' : 'ล้างในเซสชันนี้แล้ว แต่บันทึกลงเครื่องไม่สำเร็จ', ok ? 'ok' : 'err', 2600);
+          P.progress();
+        });
+      },
+    }, TLL.icon('refresh', 15), document.createTextNode('ล้างความคืบหน้า'));
+    out.push(U.h('div', { class: 'btn-row mt-6' }, resetBtn));
 
     TLL.chrome.setMain(out);
   };

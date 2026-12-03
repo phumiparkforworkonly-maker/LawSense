@@ -244,6 +244,98 @@
 
   C.spinner = (label) => U.h('div', { class: 'loading-block' }, U.h('div', { class: 'spinner' }), label ? U.h('p', { class: 'small mt-3', text: label }) : null);
 
+  /* ---------- skeleton loading ----------
+     โครงร่างต้องเลียนแบบ "รูปร่างของเนื้อหาจริง" ไม่ใช่กล่องเทา generic
+     (มิติของแต่ละ variant อยู่ใน css/app.css หัวข้อ skeleton loading)
+
+     การเข้าถึง: ทุกก้อนถูกครอบด้วย role="status" + aria-busy="true" และมีข้อความ
+     สถานะแบบ sr-only เพียงประโยคเดียว ส่วนแถบเทาทุกชิ้นถูก aria-hidden เพราะไม่มี
+     สาระให้อ่าน — ถ้าไม่ทำอย่างนี้ screen reader จะอ่าน element ว่างทีละสิบกว่าชิ้น */
+
+  function skBar(cls) { return U.h('div', { class: 'skeleton ' + cls, 'aria-hidden': 'true' }); }
+
+  /** ครอบด้วยสถานะโหลด — ทุก skeleton preset ต้องผ่านที่นี่ */
+  C.skWrap = function (node, label) {
+    return U.h('div', { class: 'sk-wrap', role: 'status', 'aria-busy': 'true' },
+      U.h('span', { class: 'sr-only', text: label || 'กำลังโหลด…' }),
+      node);
+  };
+
+  /** แถวมาตราปลอม — คัดโครงจาก C.articleRow (เลข + ชื่อ/badge + excerpt สองบรรทัด) */
+  C.skArticleRow = function () {
+    return U.h('div', { class: 'sk-art-row', 'aria-hidden': 'true' },
+      skBar('sk-art-no'),
+      U.h('div', { class: 'sk-art-body' },
+        U.h('div', { class: 'sk-row' }, skBar('sk-title sk-w50'), skBar('sk-badge')),
+        skBar('sk-line sk-w100'),
+        skBar('sk-line s sk-w70')));
+  };
+
+  /** รายการมาตรา — ใช้กับหน้าประมวลกฎหมายและผลค้นหา */
+  C.skArticleList = function (n) {
+    const box = U.h('div', { class: 'sk-stack md' });
+    for (let i = 0; i < (n || 6); i++) box.appendChild(C.skArticleRow());
+    return C.skWrap(box, 'กำลังโหลดรายการมาตรา');
+  };
+
+  /** การ์ดปลอม — ใช้กับหน้า Simulator / Quiz ที่เป็น grid ของการ์ด */
+  C.skCard = function () {
+    return U.h('div', { class: 'sk-card', 'aria-hidden': 'true' },
+      U.h('div', { class: 'sk-stack' },
+        skBar('sk-title sk-w60'),
+        skBar('sk-line sk-w100'),
+        skBar('sk-line s sk-w85'),
+        U.h('div', { class: 'sk-row mt-2' }, skBar('sk-chip'), skBar('sk-chip'))));
+  };
+
+  C.skCards = function (n, label) {
+    const box = U.h('div', { class: 'sk-stack lg' });
+    for (let i = 0; i < (n || 4); i++) box.appendChild(C.skCard());
+    return C.skWrap(box, label || 'กำลังโหลดรายการ');
+  };
+
+  /** หน้ามาตราเดียว — breadcrumb → หัวเรื่อง/ป้ายสถานะ → ตัวบท → คำอธิบาย → องค์ประกอบ */
+  C.skArticlePage = function () {
+    return C.skWrap(U.h('div', { class: 'sk-stack lg', 'aria-hidden': 'true' },
+      skBar('sk-line s sk-w30'),
+      U.h('div', { class: 'sk-stack' },
+        skBar('sk-title sk-w60'),
+        U.h('div', { class: 'sk-row' }, skBar('sk-badge'), skBar('sk-chip'))),
+      skBar('sk-block'),
+      U.h('div', { class: 'sk-stack' },
+        skBar('sk-line sk-w100'), skBar('sk-line sk-w100'), skBar('sk-line sk-w85')),
+      U.h('div', { class: 'sk-stack' },
+        skBar('sk-line s sk-w40'), skBar('sk-line sk-w100'), skBar('sk-line sk-w70'))),
+      'กำลังโหลดเนื้อหามาตรา');
+  };
+
+  /** จุดเรียกแบบเดียวสำหรับ router/เพจ: C.skPage('articleList' | 'articlePage' | 'cards', {count, label}) */
+  C.skPage = function (kind, opts) {
+    opts = opts || {};
+    if (kind === 'articlePage') return C.skArticlePage();
+    if (kind === 'cards') return C.skCards(opts.count, opts.label);
+    return C.skArticleList(opts.count);
+  };
+
+  /** สถานะ pending ของปุ่มระหว่างรอ async — ใช้กับ action ที่เขียนลง store/IndexedDB
+      คืน promise ของงานเพื่อให้เรียกต่อได้: C.withPending(btn, () => store.saveNow()) */
+  C.withPending = function (btn, task, pendingHTML) {
+    if (!btn || btn.dataset.pending === '1') return Promise.resolve();
+    const html = btn.innerHTML;
+    btn.dataset.pending = '1';
+    btn.disabled = true;
+    btn.classList.add('is-pending');
+    if (pendingHTML) btn.innerHTML = pendingHTML;
+    return Promise.resolve()
+      .then(task)
+      .finally(() => {
+        delete btn.dataset.pending;
+        btn.disabled = false;
+        btn.classList.remove('is-pending');
+        btn.innerHTML = html;
+      });
+  };
+
   C.ring = function (value, label, size) {
     size = size || 92;
     const r = (size - 12) / 2, c = 2 * Math.PI * r;

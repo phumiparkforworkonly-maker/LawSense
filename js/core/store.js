@@ -72,13 +72,22 @@
     applyTheme();
   }
 
+  /** เขียน state ลง IndexedDB — คืน Promise<boolean> ว่า "เขียนลงเครื่องสำเร็จหรือไม่"
+      เดิมฟังก์ชันนี้ไม่รอผล transaction ทำให้ UI รายงานสำเร็จก่อนรู้ผลจริง
+      (เช่น toast "ล้างความคืบหน้าแล้ว" เด้งทั้งที่ write ยังไม่เสร็จ หรือล้มเหลว)
+      ออกแบบให้ไม่ reject — ผู้เรียกแบบ fire-and-forget (scheduleSave) จะไม่เจอ
+      unhandled rejection และ mode memory ถือว่าสำเร็จในระดับเซสชัน */
   function persist() {
-    if (mode !== 'indexeddb' || !db) return;
-    try {
-      const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(JSON.parse(JSON.stringify(state)), KEY);
-      tx.onerror = () => { mode = 'memory'; };
-    } catch (e) { mode = 'memory'; }
+    if (mode !== 'indexeddb' || !db) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(JSON.parse(JSON.stringify(state)), KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => { mode = 'memory'; resolve(false); };
+        tx.onabort = () => { mode = 'memory'; resolve(false); };
+      } catch (e) { mode = 'memory'; resolve(false); }
+    });
   }
 
   /** รวมแบบตื้นต่อ key ระดับบน + ลึก 1 ชั้นสำหรับ object */
@@ -132,7 +141,8 @@
 
   S.reset = function () {
     state = DEFAULTS();
-    persist(); emit('*', state);
+    const done = persist(); emit('*', state);
+    return done;   // ผู้เรียกใช้รอผลเขียนจริงก่อนแจ้งผู้ใช้ (ดูปุ่มล้างความคืบหน้า)
   };
 
   /* ---------- theme ---------- */

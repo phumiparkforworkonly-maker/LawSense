@@ -224,7 +224,10 @@
 
     const filterRow = U.h('div', { class: 'row tight mb-4' });
     const qInput = U.h('input', { type: 'search', placeholder: 'กรองด้วยคำสำคัญในกฎหมายนี้…', value: state.q, style: { maxWidth: '300px' } });
-    qInput.addEventListener('input', U.debounce(() => { state.q = qInput.value; paintList(); }, 180));
+    const applyFilter = U.debounce(() => { state.q = qInput.value; paintList(); }, 180);
+    // จองโครงร่างไว้ทันทีที่พิมพ์ แล้วค่อยกรองจริงเมื่อหยุดพิมพ์
+    // ถ้ากรองเสร็จก่อนครบเกณฑ์ paintList จะยกเลิกให้ จึงไม่มีอะไรกะพริบ
+    qInput.addEventListener('input', () => { pendingListSkeleton(4); applyFilter(); });
     filterRow.appendChild(qInput);
     [''].concat(['verified', 'needs_verification', 'summary_only']).forEach((sVal) => {
       const b = U.h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.status === sVal), text: sVal ? U.STATUS_LABEL[sVal] : 'ทุกสถานะ' });
@@ -237,6 +240,23 @@
     out.push(U.h('div', { class: 'small muted mb-2', id: 'list-count' }));
     out.push(listHost);
     let vl = null;
+
+    /* โครงร่างของรายการ — แสดงเฉพาะเมื่องานกินเวลาเกินเกณฑ์ "รู้สึกทันที" (90ms)
+       ถ้ากรองเสร็จเร็วกว่านั้นจะไม่มีอะไรกะพริบเลย จึงได้ทั้ง feedback ตอนช้า
+       และไม่รกตาตอนเร็ว (การกรองในเครื่องมักเร็วพอที่จะไม่เห็นโครงร่างเลย) */
+    const SK_DELAY = 90;
+    let skTimer = null;
+    function pendingListSkeleton(rows) {
+      clearTimeout(skTimer);
+      skTimer = setTimeout(() => {
+        if (!document.body.contains(listHost)) return;   // ผู้ใช้หนีไปหน้าอื่นแล้ว
+        vl = null;
+        U.clear(listHost);
+        listHost.style.height = 'auto';
+        listHost.appendChild(C().skArticleList(rows || 4));
+      }, SK_DELAY);
+    }
+    function cancelListSkeleton() { clearTimeout(skTimer); }
 
     function currentArticles() {
       let list;
@@ -253,6 +273,7 @@
     }
 
     function paintList() {
+      cancelListSkeleton();          // ผลจริงมาแล้ว — ยกเลิกโครงร่างที่จองไว้ถ้ายังไม่แสดง
       const list = currentArticles();
       const cnt = document.getElementById('list-count');
       if (cnt) cnt.textContent = `แสดง ${list.length} จาก ${R.articlesOfLaw(lawId).length} มาตรา` + (state.nodeId ? ' ใน ' + (findNode(lawNode, state.nodeId) || {}).title : '');

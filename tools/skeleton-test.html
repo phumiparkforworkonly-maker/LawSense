@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>skeleton test</title>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+  body { font: 14px/1.6 system-ui, sans-serif; padding: 24px; }
+  #report { white-space: pre-wrap; }
+  .pass { color: #1f7a4c; } .fail { color: #a3282c; font-weight: 700; }
+</style>
+</head>
+<body>
+<main id="app-main"></main>
+<div id="report">กำลังทดสอบ…</div>
+
+<!-- ============================================================
+     tools/skeleton-test.html — ทดสอบระบบ skeleton loading
+
+     เปิดในเบราว์เซอร์ได้เลย หรือรันแบบ headless:
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+         --headless --disable-gpu --no-sandbox --virtual-time-budget=6000 \
+         --dump-dom "http://127.0.0.1:8765/tools/skeleton-test.html"
+
+     ครอบคลุม 4 จังหวะ:
+       1. boot skeleton (static HTML ใน index.html — ตรวจแยกด้วย virtual-time-budget ต่ำ)
+       2. navigation skeleton (two-phase render ของ router)
+       3. list skeleton (pendingListSkeleton ใน codex.js — หน่วง 90ms)
+       4. async action (C.withPending)
+
+     เหตุผลที่ต้องมีไฟล์นี้: เวอร์ชันแรกของ navigation skeleton พึ่ง
+     requestAnimationFrame ล้วน ซึ่งไม่ยิงใน headless และ **ไม่ยิงเมื่อแท็บถูกซ่อน**
+     ทำให้หน้าค้างเป็นโครงร่างถาวร — uitest.sh ปกติจับไม่ได้ เพราะ DOM ไม่ว่าง
+     (มีโครงร่างอยู่) ต้องตรวจว่า "โครงร่างถูกแทนที่ด้วยของจริง" เท่านั้น
+     ============================================================ -->
+<script src="../js/core/util.js"></script>
+<script src="../js/ui/icons.js"></script>
+<script src="../js/ui/components.js"></script>
+<script src="../js/core/router.js"></script>
+<script>
+(function () {
+  'use strict';
+  var R = TLL.router;
+  var main = document.getElementById('app-main');
+  var res = {};
+
+  R.register('/with', function () { main.innerHTML = '<div id="real-with">REAL</div>'; },
+    { skeleton: 'articleList', skeletonOpts: { count: 3 } });
+  R.register('/without', function () { main.innerHTML = '<div id="real-without">REAL</div>'; });
+
+  location.hash = '#/with';
+  R.start();
+
+  // เฟส 1: ทันทีหลัง resolve — ต้องเห็นโครงร่าง และยังไม่มีเนื้อหาจริง
+  res.p1_skeleton = main.querySelectorAll('.sk-art-row').length;
+  res.p1_ariaBusy = main.querySelector('[aria-busy="true"]') ? 1 : 0;
+  var sr = main.querySelector('.sr-only');
+  res.p1_srLabel = sr ? sr.textContent : '';
+  res.p1_real = main.querySelector('#real-with') ? 1 : 0;
+
+  // ใช้ setTimeout ไม่ใช่ rAF เพราะ headless ไม่ยิง rAF
+  // (router จริงใช้ rAF + setTimeout สำรอง — เส้นทางสำรองคือที่ถูกทดสอบที่นี่)
+  setTimeout(function () {
+    res.p2_real = main.querySelector('#real-with') ? 1 : 0;
+    res.p2_skeletonLeft = main.querySelectorAll('.sk-art-row').length;
+
+    // route ที่ไม่ประกาศ skeleton ต้องเรนเดอร์แบบ synchronous
+    // ต้องใช้ R.replace() เพราะตั้ง location.hash จะยิง hashchange แบบ async
+    R.replace('#/without');
+    res.p3_syncReal = main.querySelector('#real-without') ? 1 : 0;
+    res.p3_syncSkeleton = main.querySelectorAll('.sk-art-row').length;
+
+    // เฟส 4: withPending
+    var btn = document.createElement('button');
+    btn.innerHTML = '<b>ORIGINAL</b>';
+    document.body.appendChild(btn);
+    var sawPending = null;
+    TLL.ui.withPending(btn, function () {
+      sawPending = {
+        disabled: btn.disabled === true,
+        cls: btn.classList.contains('is-pending'),
+        text: btn.innerHTML,
+        guard: btn.dataset.pending === '1'
+      };
+      return Promise.resolve(true);
+    }, 'กำลังล้าง…').then(function (ok) {
+      res.p4_sawPending = sawPending;
+      res.p4_resolvedTrue = ok === true;
+      res.p4_restored = {
+        disabled: btn.disabled === false,
+        clsGone: !btn.classList.contains('is-pending'),
+        htmlBack: btn.innerHTML === '<b>ORIGINAL</b>',
+        flagGone: btn.dataset.pending === undefined
+      };
+      // คลิกซ้ำระหว่าง pending ต้องไม่รัน task ครั้งที่สอง
+      var runs = 0, b2 = document.createElement('button');
+      var q1 = TLL.ui.withPending(b2, function () { runs++; return new Promise(function (r) { setTimeout(r, 30); }); });
+      var q2 = TLL.ui.withPending(b2, function () { runs++; });
+      Promise.all([q1, q2]).then(function () {
+        res.p4_doubleClickRuns = runs;
+        report(res);
+      });
+    });
+  }, 300);
+
+  function report(r) {
+    var sp = r.p4_sawPending || {}, rs = r.p4_restored || {};
+    var checks = [
+      ['เฟส1: โครงร่างถูกวาดทันทีหลัง resolve (3 แถว)', r.p1_skeleton === 3],
+      ['เฟส1: มี aria-busy="true"', r.p1_ariaBusy === 1],
+      ['เฟส1: มีข้อความสถานะแบบ sr-only', !!r.p1_srLabel],
+      ['เฟส1: ยังไม่มีเนื้อหาจริง (ยืนยันว่าเป็นเฟสแรก)', r.p1_real === 0],
+      ['เฟส2: เนื้อหาจริงมาแทนที่', r.p2_real === 1],
+      ['เฟส2: โครงร่างไม่ตกค้าง', r.p2_skeletonLeft === 0],
+      ['เฟส3: route ที่ไม่ประกาศ skeleton ยังเรนเดอร์แบบ sync', r.p3_syncReal === 1],
+      ['เฟส3: route นั้นไม่มีโครงร่าง (ไม่กระทบพฤติกรรมเดิม)', r.p3_syncSkeleton === 0],
+      ['เฟส4: ระหว่างรอ → ปุ่ม disabled', sp.disabled === true],
+      ['เฟส4: ระหว่างรอ → มีคลาส is-pending', sp.cls === true],
+      ['เฟส4: ระหว่างรอ → ข้อความถูกเปลี่ยน', sp.text === 'กำลังล้าง…'],
+      ['เฟส4: ระหว่างรอ → guard flag ถูกตั้ง', sp.guard === true],
+      ['เฟส4: ค่าที่ task คืนถูกส่งถึงผู้เรียก', r.p4_resolvedTrue === true],
+      ['เฟส4: เสร็จแล้ว → ปลด disabled', rs.disabled === true],
+      ['เฟส4: เสร็จแล้ว → ลบคลาส is-pending', rs.clsGone === true],
+      ['เฟส4: เสร็จแล้ว → คืน innerHTML เดิม', rs.htmlBack === true],
+      ['เฟส4: เสร็จแล้ว → ลบ guard flag', rs.flagGone === true],
+      ['เฟส4: คลิกซ้ำระหว่าง pending ไม่รัน task ซ้ำ (runs === 1)', r.p4_doubleClickRuns === 1]
+    ];
+    var ok = true, lines = [];
+    checks.forEach(function (c) { if (!c[1]) ok = false; lines.push((c[1] ? '✓ ' : '✗ ') + c[0]); });
+    var n = checks.filter(function (c) { return c[1]; }).length;
+    lines.push('');
+    lines.push((ok ? 'ALL PASS' : 'FAILED') + ' — ' + n + '/' + checks.length);
+    document.getElementById('report').textContent = lines.join('\n');
+    // headless อ่านผลจาก <title> ได้
+    document.title = (ok ? 'PASS' : 'FAIL') + ' ' + n + '/' + checks.length;
+  }
+})();
+</script>
+</body>
+</html>

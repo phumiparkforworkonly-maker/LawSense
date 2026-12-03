@@ -675,6 +675,64 @@ label.field > .hint { display: block; font-size: .78rem; color: var(--text-3); m
   background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-sm); }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
+/* ============ skeleton loading ============
+   หลักการของระบบนี้:
+   1. โครงร่างต้องเลียนแบบ "รูปร่างของเนื้อหาจริง" ทั้งขนาดและระยะห่าง เพื่อไม่ให้เกิด
+      layout shift ตอนของจริงมา — ไม่ใช่กล่องเทา generic ที่วางเรียงมั่ว
+   2. ใช้ token เดิมทั้งหมด (--surface-*, --sp-*, --r-*) จึงรองรับ dark mode อัตโนมัติ
+   3. จัดกลุ่มด้วยระยะห่าง (.sk-stack) ไม่ซ้อนกล่อง เว้นแต่มีขอบเขตเชิงความหมายจริง
+   4. .skeleton ด้านบนเป็น primitive เดียว — ทุก variant ข้างล่างกำหนดแค่ขนาด/รูปทรง
+      จึงเปลี่ยนความเร็วหรือโทนของ shimmer ได้จากที่เดียวทั้งระบบ */
+
+/* --- รูปทรงพื้นฐาน --- */
+.sk-line   { height: .72rem; }
+.sk-line.s { height: .58rem; }
+.sk-title  { height: 1.4rem; }
+.sk-badge  { height: 1.05rem; width: 66px; border-radius: var(--r-pill); flex-shrink: 0; }
+.sk-chip   { height: 1.7rem; width: 82px; border-radius: var(--r-pill); }
+.sk-block  { height: 96px; border-radius: var(--r-md); }
+.sk-circle { border-radius: 50%; }
+
+/* --- ความกว้าง: ใช้สัดส่วนไม่เท่ากันให้ดูเป็นบรรทัดข้อความจริง --- */
+.sk-w20 { width: 20%; }  .sk-w30 { width: 30%; }  .sk-w40 { width: 40%; }
+.sk-w50 { width: 50%; }  .sk-w60 { width: 60%; }  .sk-w70 { width: 70%; }
+.sk-w85 { width: 85%; }  .sk-w100 { width: 100%; }
+
+/* --- การจัดกลุ่ม: ระยะห่างแทนกล่อง --- */
+.sk-stack    { display: flex; flex-direction: column; gap: var(--sp-2); }
+.sk-stack.md { gap: var(--sp-4); }
+.sk-stack.lg { gap: var(--sp-5); }
+.sk-row      { display: flex; align-items: center; gap: var(--sp-3); }
+.sk-card     { border: 1px solid var(--border); border-radius: var(--r-lg);
+               background: var(--surface); padding: var(--sp-5); }
+
+/* --- โครงแถวมาตรา: คัดมิติมาจาก .art-row ตรง ๆ (เลข + ชื่อ/badge + excerpt สองบรรทัด)
+       ความสูงรวมจึงใกล้เคียงแถวจริง ทำให้สลับเป็นของจริงแล้วไม่กระตุก --- */
+.sk-art-row  { display: flex; gap: var(--sp-3); align-items: flex-start; padding: 11px 13px;
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.sk-art-no   { width: 46px; height: 1.5rem; flex-shrink: 0; }
+.sk-art-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+
+/* --- โครง header ขณะบูต (มิติคัดจาก .brand-mark, .brand-name และ .header-tools) --- */
+.sk-nav        { display: flex; align-items: center; gap: var(--sp-4); }
+.sk-brand      { width: 30px; height: 30px; }
+.sk-brand-name { width: 132px; height: .95rem; }
+/* ค่ายึดจาก .header-tools และช่องค้นจริง (42×38, pill) เพื่อให้ header จริงมาแทนที่แล้วไม่ขยับ */
+.sk-tools      { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }
+.sk-search     { width: 42px; height: 38px; border-radius: var(--r-pill); }
+
+/* ตัวครอบ skeleton: role="status" + aria-busy อยู่ที่ element นี้ ส่วนแถบเทาทุกชิ้น
+   ถูก aria-hidden เพราะไม่มีสาระให้อ่าน — ให้ screen reader ได้ยินแค่ข้อความสถานะเดียว */
+.sk-wrap { min-height: 1px; }
+
+/* ปุ่มระหว่างรอ async — C.withPending() ตั้ง disabled ให้ด้วย จึงกันคลิกซ้ำได้สองชั้น */
+.btn.is-pending, button.is-pending { opacity: .6; cursor: progress; }
+
+/* shimmer เป็นการเคลื่อนไหวตกแต่งล้วน ๆ — ปิดให้คนที่ขอ reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; background: var(--surface-3); }
+}
+
 @keyframes fade-up { from { opacity: 0; transform: translateY(9px); } }
 .page-enter { animation: fade-up .3s var(--ease); }
 @keyframes pop { 0% { transform: scale(.86); opacity: 0; } 60% { transform: scale(1.04); } 100% { transform: scale(1); opacity: 1; } }

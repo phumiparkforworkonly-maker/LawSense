@@ -15,13 +15,68 @@
 <body>
 <a class="skip-link" href="#app-main">ข้ามไปยังเนื้อหาหลัก</a>
 
-<header id="app-header"></header>
+<header id="app-header">
+  <!-- โครงร่างขณะบูต (data-boot-sk): chrome.build() จะล้างแล้วสร้าง header จริงทับ
+       ที่ต้องมีเพราะช่วงโหลดไฟล์ข้อมูล ~5MB ตาม manifest นั้น header ว่างเปล่าทั้งแถบ -->
+  <div class="sk-nav" data-boot-sk aria-hidden="true">
+    <div class="skeleton sk-brand sk-circle"></div>
+    <div class="skeleton sk-brand-name"></div>
+    <div class="sk-tools">
+      <div class="skeleton sk-search"></div>
+      <div class="skeleton sk-search"></div>
+    </div>
+  </div>
+</header>
 
 <div id="app-body">
   <aside id="app-sidebar" aria-label="สารบัญ"></aside>
   <main id="app-main" tabindex="-1">
-    <div id="boot" class="loading-block">
-      <div class="spinner"></div>
+    <!-- โครงร่างหน้ารายการมาตรา แทน spinner เดิม: ผู้ใช้เห็นรูปร่างของสิ่งที่จะมา
+         แทนที่จะเห็นวงกลมหมุนกลางหน้าว่าง ความสูงแต่ละแถวคัดจาก .art-row จริง
+         #boot-status ยังอยู่เพื่อรายงานความคืบหน้าการโหลดรายไฟล์จาก app.js -->
+    <div id="boot" class="sk-wrap" role="status" aria-busy="true">
+      <span class="sr-only">กำลังโหลดข้อมูลกฎหมาย…</span>
+      <div class="sk-stack lg" aria-hidden="true">
+        <div class="skeleton sk-line s sk-w30"></div>
+        <div class="sk-stack">
+          <div class="skeleton sk-title sk-w50"></div>
+          <div class="skeleton sk-line sk-w85"></div>
+        </div>
+        <div class="sk-stack md">
+          <div class="sk-art-row">
+            <div class="skeleton sk-art-no"></div>
+            <div class="sk-art-body">
+              <div class="sk-row"><div class="skeleton sk-title sk-w50"></div><div class="skeleton sk-badge"></div></div>
+              <div class="skeleton sk-line sk-w100"></div>
+              <div class="skeleton sk-line s sk-w70"></div>
+            </div>
+          </div>
+          <div class="sk-art-row">
+            <div class="skeleton sk-art-no"></div>
+            <div class="sk-art-body">
+              <div class="sk-row"><div class="skeleton sk-title sk-w40"></div><div class="skeleton sk-badge"></div></div>
+              <div class="skeleton sk-line sk-w100"></div>
+              <div class="skeleton sk-line s sk-w85"></div>
+            </div>
+          </div>
+          <div class="sk-art-row">
+            <div class="skeleton sk-art-no"></div>
+            <div class="sk-art-body">
+              <div class="sk-row"><div class="skeleton sk-title sk-w60"></div><div class="skeleton sk-badge"></div></div>
+              <div class="skeleton sk-line sk-w100"></div>
+              <div class="skeleton sk-line s sk-w70"></div>
+            </div>
+          </div>
+          <div class="sk-art-row">
+            <div class="skeleton sk-art-no"></div>
+            <div class="sk-art-body">
+              <div class="sk-row"><div class="skeleton sk-title sk-w40"></div><div class="skeleton sk-badge"></div></div>
+              <div class="skeleton sk-line sk-w100"></div>
+              <div class="skeleton sk-line s sk-w85"></div>
+            </div>
+          </div>
+        </div>
+      </div>
       <p id="boot-status" class="small mt-3">กำลังโหลดข้อมูลกฎหมาย…</p>
     </div>
   </main>
