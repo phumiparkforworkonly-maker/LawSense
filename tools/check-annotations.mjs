@@ -120,7 +120,13 @@ function penaltyNumbers(text) {
   let m;
   while ((m = kw.exec(norm)) !== null) {
     const start = m.index + m[0].length;
-    const tail = norm.slice(start, start + 40);
+    let tail = norm.slice(start, start + 40);
+    // ตัดหางเมื่อเจอบทขึ้นต้นวลีใหม่ มิฉะนั้นตัวเลขของอนุมาตราถัดไปจะถูกนับเป็นอัตราโทษของวลีนี้
+    // (เจอจริง: "จำคุกไม่เกินสามปี จึงเข้าชั้น (3) คือสิบปี" ทำให้ "สิบปี" กลายเป็นตัวเลขโทษ)
+    for (const stop of ['สำหรับ', 'จึง', '(', '·', 'เมื่อ', 'ถ้า', 'หรือปรับ', 'และปรับ']) {
+      const i = tail.indexOf(stop);
+      if (i > 0) tail = tail.slice(0, i);
+    }
     const nums = /([\d,]{1,9})(ปี|บาท)/g;
     let n;
     while ((n = nums.exec(tail)) !== null) out.add(Number(n[1].replace(/,/g, '')));
@@ -221,6 +227,9 @@ for (const file of files) {
     //    อนุญาตให้เทียบตัวบทของมาตราอื่นที่ถูกเอ่ยชื่อในคำอธิบายเดียวกันได้ด้วย
     //    เพราะการเขียน compare มักยกอัตราโทษของมาตราข้างเคียงมาเทียบ ซึ่งเป็นเรื่องถูกต้อง
     const inText = penaltyNumbers(raw.text);
+    // รวมตัวเลขในใจความฎีกาของมาตรานี้ด้วย — คำอธิบายมักยกตัวเลขที่ศาลลงจริง
+    // หรือตัวบทฉบับเก่าที่ฎีกาอ้าง (เช่น ม.102 ฉบับเดิมที่ปรับไม่เกินหนึ่งพันบาท) ซึ่งไม่อยู่ในตัวบทปัจจุบัน
+    for (const dd of (raw.dikas || [])) for (const n of penaltyNumbers(dd.holding || '')) inText.add(n);
     const [law] = id.split(':');
     const mentionRe = /(?:มาตรา|ม\.)\s*(\d{1,4})(\s*(?:ทวิ|ตรี|จัตวา))?/g;
     let mm;
