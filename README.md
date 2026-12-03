@@ -119,16 +119,34 @@ User-Agent ของผู้เข้าชม (เป็นพฤติกร�
 ลิงก์ไปยัง `deka.in.th`, `krisdika.go.th` และ `ratchakitcha.soc.go.th` ที่ปรากฏในข้อมูลเป็นเพียง
 ลิงก์อ้างอิงที่ให้ผู้ใช้กดเอง **ไม่มีการเรียกอัตโนมัติ** ขณะโหลดหน้า
 
-**ความต่างระหว่างสองโฮสต์:** เว็บนี้เผยแพร่สองที่ และโฮสต์ประพฤติไม่เหมือนกัน
+**ความต่างระหว่างโฮสต์:** เว็บนี้เผยแพร่หลายที่ และแต่ละโฮสต์ประพฤติไม่เหมือนกัน
 
-| | Netlify | GitHub Pages |
-|---|---|---|
-| URL | `lawsense.netlify.app` | `phumiparkforworkonly-maker.github.io/LawSense/` |
-| `index.html` ที่ผู้ใช้ได้ | **ถูก Netlify แก้ไข** — เพิ่ม HTML comment โฆษณา และฉีด `<script src="/.netlify/scripts/hud?variant=public">` ซึ่งแนบ site id และบอกว่าเป็นบัญชี free tier | ตรงกับ `dist/index.html` ทุกไบต์ ไม่มีการฉีดอะไร |
-| การ deploy | ต้องรันเอง (`prep-dist` + `netlify deploy --prod`) | อัตโนมัติทุกครั้งที่ push ขึ้น `main` |
+| | Netlify | GitHub Pages | Cloudflare Pages |
+|---|---|---|---|
+| URL | `lawsense.netlify.app` | `phumiparkforworkonly-maker.github.io/LawSense/` | `lawsense.pages.dev` |
+| `index.html` ที่ผู้ใช้ได้ | **ถูก Netlify แก้ไข** — เพิ่ม HTML comment โฆษณา และฉีด `<script src="/.netlify/scripts/hud?variant=public">` ซึ่งแนบ site id และบอกว่าเป็นบัญชี free tier | ตรงกับ `dist/index.html` ทุกไบต์ | ตรงกับ `dist/index.html` ทุกไบต์ |
+| การ deploy | ต้องรันเอง (`prep-dist` + `netlify deploy --prod`) | อัตโนมัติทุกครั้งที่ push ขึ้น `main` | อัตโนมัติทุกครั้งที่ push ขึ้น `main` |
+| โหลด path ย่อย | root `/` | ใต้ `/LawSense/` | root `/` |
 
 สคริปต์ที่ Netlify ฉีดเข้ามาเป็นพฤติกรรมของโฮสต์ ไม่ใช่โค้ดของโปรเจกต์ และตรวจไม่พบในไฟล์ที่ commit
-ถ้าต้องการให้ทั้งสองโฮสต์เสิร์ฟเหมือนกันทุกไบต์ ให้ใช้ GitHub Pages เป็นหลัก
+ถ้าต้องการให้ทุกโฮสต์เสิร์ฟเหมือนกันทุกไบต์ ให้ใช้ GitHub Pages หรือ Cloudflare Pages เป็นหลัก
+
+**การตั้ง build บน CI โฮสต์ (GitHub Actions / Cloudflare Pages ใช้ค่าเดียวกัน):**
+
+```
+Build command:            node tools/prep-dist.mjs
+Build output directory:   dist
+Node version:             20  (pin ไว้ใน .node-version แล้ว)
+```
+
+ไม่ต้อง `npm install` — ทุกสคริปต์ใน `tools/` ใช้เฉพาะโมดูล built-in ของ Node (`node:fs`,
+`node:path`, `node:url`, `node:crypto`, `node:vm`) เท่านั้น และ `data/laws/*.js` ถูก commit ไว้แล้ว
+CI จึงไม่จำเป็นต้องรัน `build-data.mjs` เพื่อสร้างข้อมูล (แต่ workflow ของ GitHub Actions ยังคงรัน
+`--check` ไว้เป็น gate ตรวจความถูกต้อง)
+
+**ห้ามตั้งค่า output directory เป็น root ของ repo** — จะเอา `tools/`, `docs/` และ harness ทดสอบ
+(`drive.html`, `probe.html`, `skeleton-test.html`) ขึ้นเว็บไปด้วย ต้องเป็น `dist/` เท่านั้น
+
 
 
 
