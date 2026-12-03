@@ -119,4 +119,16 @@ User-Agent ของผู้เข้าชม (เป็นพฤติกร�
 ลิงก์ไปยัง `deka.in.th`, `krisdika.go.th` และ `ratchakitcha.soc.go.th` ที่ปรากฏในข้อมูลเป็นเพียง
 ลิงก์อ้างอิงที่ให้ผู้ใช้กดเอง **ไม่มีการเรียกอัตโนมัติ** ขณะโหลดหน้า
 
+**ความต่างระหว่างสองโฮสต์:** เว็บนี้เผยแพร่สองที่ และโฮสต์ประพฤติไม่เหมือนกัน
+
+| | Netlify | GitHub Pages |
+|---|---|---|
+| URL | `lawsense.netlify.app` | `phumiparkforworkonly-maker.github.io/LawSense/` |
+| `index.html` ที่ผู้ใช้ได้ | **ถูก Netlify แก้ไข** — เพิ่ม HTML comment โฆษณา และฉีด `<script src="/.netlify/scripts/hud?variant=public">` ซึ่งแนบ site id และบอกว่าเป็นบัญชี free tier | ตรงกับ `dist/index.html` ทุกไบต์ ไม่มีการฉีดอะไร |
+| การ deploy | ต้องรันเอง (`prep-dist` + `netlify deploy --prod`) | อัตโนมัติทุกครั้งที่ push ขึ้น `main` |
+
+สคริปต์ที่ Netlify ฉีดเข้ามาเป็นพฤติกรรมของโฮสต์ ไม่ใช่โค้ดของโปรเจกต์ และตรวจไม่พบในไฟล์ที่ commit
+ถ้าต้องการให้ทั้งสองโฮสต์เสิร์ฟเหมือนกันทุกไบต์ ให้ใช้ GitHub Pages เป็นหลัก
+
+
 
