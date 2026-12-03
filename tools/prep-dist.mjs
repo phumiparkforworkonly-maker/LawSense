@@ -31,8 +31,16 @@ cp('data/laws', 'data/laws');
 cp('data/scenarios', 'data/scenarios');
 cp('data/quiz', 'data/quiz');
 
-/* ไฟล์เสริมสำหรับ static host */
-fs.writeFileSync(path.join(DIST, '_redirects'), '/*  /index.html  200\n');
+/* ไฟล์เสริมสำหรับ static host
+   จงใจไม่สร้าง _redirects (`/*  /index.html  200`) ทั้งที่เว็บนี้เป็น SPA:
+   1. เว็บใช้ hash routing (#/law/pc/288) — path ฝั่งเซิร์ฟเวอร์เป็น "/" เสมอ
+      จึงไม่ต้องมี fallback ฝั่งเซิร์ฟเวอร์เลย ลิงก์แบบ path ล้วนก็ไม่เคยรองรับอยู่แล้ว
+   2. Cloudflare Workers static assets ปฏิเสธกฎนี้ตรง ๆ ด้วย error 100324
+      "Infinite loop detected" เพราะ html_handling แบบ auto-trailing-slash จะยุบ
+      /index.html → / ซึ่งไปตรง /* แล้ววกกลับมา /index.html ไม่จบสิ้น
+   3. การให้ path ที่ไม่มีอยู่จริงตอบ 404 แท้ ๆ ดีกว่าตอบ index.html เพราะทำให้
+      ตรวจได้ว่าไฟล์ที่ไม่ควรเผยแพร่ (/tools/, /docs/) ไม่หลุดออกไปจริง
+      — เดิมทีทุก path ตอบ 200 หมด จึงแยกไม่ออกว่า 200 นั้นคือไฟล์จริงหรือ fallback */
 fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 
 /* สรุป */
