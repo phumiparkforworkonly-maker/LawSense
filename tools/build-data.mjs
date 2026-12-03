@@ -222,6 +222,7 @@ function extractRelated(text, lawCode, selfId) {
    มาตราที่ยังไม่ถูกประกาศที่นี่จะยังเป็น "คลังสำรอง" เสมอ —
    ถ้านับรวมเข้าไป ตัวเลข coverage จะอ้างว่ามีมาตราทั้งที่เว็บไม่ได้เผยแพร่จริง */
 const CHUNKS = [
+  { law: 'pc', file: 'criminal-general-liability.js', title: 'ประมวลกฎหมายอาญา — การพยายาม ตัวการและผู้สนับสนุน และความผิดหลายบท/หลายกรรม (ม.80-91)', filter: (a) => a.number >= 80 && a.number <= 91 },
   { law: 'pc', file: 'criminal-life-body.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับชีวิตและร่างกาย (ม.288-308)', filter: (a) => a.number >= 288 && a.number <= 308 },
   { law: 'pc', file: 'criminal-freedom.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับเสรีภาพและชื่อเสียง (ม.309-333)', filter: (a) => a.number >= 309 && a.number <= 333 },
   { law: 'pc', file: 'criminal-property.js', title: 'ประมวลกฎหมายอาญา — ความผิดเกี่ยวกับทรัพย์ (ม.334-366)', filter: (a) => a.number >= 334 && a.number <= 366 },

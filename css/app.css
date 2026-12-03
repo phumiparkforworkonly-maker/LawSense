@@ -49,7 +49,8 @@
   --info: #2b5f9e;    --info-bg: #e9f1fb; --info-bd: #bcd4ee;
   --danger: #a3282c;  --danger-bg: #fcecec; --danger-bd: #eebcbc;
 
-  /* --- category hues (10 หมวด) --- */
+  /* --- category hues (14 หมวด) --- */
+  --c-general:  #4a5c66;
   --c-life:     #b23a48;
   --c-body:     #d1683c;
   --c-property: #8a6d1f;
@@ -105,7 +106,7 @@
   --info: #74aee6; --info-bg: #12233a; --info-bd: #1e3d5f;
   --danger: #e8808a; --danger-bg: #2e1618; --danger-bd: #55272a;
 
-  --c-life:#e07a86; --c-body:#e79a72; --c-property:#d3b45f; --c-liberty:#a68fd6;
+  --c-general:#7d9aa8; --c-life:#e07a86; --c-body:#e79a72; --c-property:#d3b45f; --c-liberty:#a68fd6;
   --c-repute:#d47fb0; --c-contract:#63aecf; --c-tort:#63bd95; --c-family:#e08ba0;
   --c-labour:#8fb86a; --c-cyber:#8189d6; --c-consumer:#dd9357; --c-pdpa:#5fb6c2;
   --c-traffic:#a3a3b0;

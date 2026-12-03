@@ -114,7 +114,9 @@ const PENALTY_QUALIFIER = '(?:ไม่เกิน|ตั้งแต่|อย
 function penaltyNumbers(text) {
   const out = new Set();
   const norm = normalizeThaiNumbers(text).replace(/\s+/g, '');
-  const kw = new RegExp(`(จำคุก|ปรับ)\\s*(${PENALTY_QUALIFIER})`, 'g');
+  // อนุญาตให้มีคำอื่นคั่นระหว่าง "จำคุก/ปรับ" กับตัวบอกลักษณะได้ไม่เกิน 12 ตัวอักษร
+  // เพราะตัวบทจริงมีรูปเช่น "โทษจำคุกทั้งสิ้นต้องไม่เกินกำหนดดังต่อไปนี้" (มาตรา 91)
+  const kw = new RegExp(`(จำคุก|ปรับ)[^0-9]{0,12}(${PENALTY_QUALIFIER})`, 'g');
   let m;
   while ((m = kw.exec(norm)) !== null) {
     const start = m.index + m[0].length;

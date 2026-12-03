@@ -57,7 +57,13 @@
     const fRow = U.h('div', { class: 'row tight mb-4 wrap-flex' });
     const catSel = U.h('select', { 'aria-label': 'กรองตามหมวด' });
     catSel.appendChild(U.h('option', { value: '', text: 'ทุกหมวด' }));
-    R.categories.forEach((c) => catSel.appendChild(U.h('option', { value: c.id, text: c.name, selected: state.cat === c.id })));
+    // แสดงเฉพาะหมวดที่มีเหตุการณ์จำลองจริง — ไม่งั้นหมวดที่ไม่มีเนื้อหาเลย
+    // (เช่น หมวดหลักทั่วไปของกฎหมายอาญาซึ่งมีแต่ตัวบท) จะกลายเป็นตัวกรองว่างที่ทำให้ผู้ใช้สับสน
+    // ใช้เกณฑ์เดียวกับหน้า Quiz ซึ่งกรองหมวดที่ไม่มีโจทย์ออกไป
+    R.categories.forEach((c) => {
+      if (!R.scenarios.some((s) => s.category === c.id)) return;
+      catSel.appendChild(U.h('option', { value: c.id, text: c.name, selected: state.cat === c.id }));
+    });
     catSel.addEventListener('change', () => { state.cat = catSel.value; paint(); });
     fRow.appendChild(catSel);
     const diffSel = U.h('select', { 'aria-label': 'กรองตามความยาก' });
