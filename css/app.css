@@ -804,12 +804,12 @@ label.field > .hint { display: block; font-size: .78rem; color: var(--text-3); m
 
 /* Netlify แผน free ฉีด badge "Powered by Netlify" แบบ fixed ที่มุมล่างขวา
    ซึ่งทับปุ่มสุดท้ายของ bottom nav บนมือถือพอดี chrome.js ตรวจจับ <script> ที่ถูกฉีด
-   แล้วเพิ่ม class has-nf-badge ให้ — เมื่อมีจึงยก nav ทั้งแถบขึ้นเหนือ badge
+   แล้วเพิ่ม class has-nf-badge ให้ — เมื่อมีจึงยก nav ทั้งแถบขึ้น 56px (badge สูง ~40px + bottom 9px = ขอบบน ~49px) ให้พ้น badge พร้อมช่องว่าง ~7px
    และชดเชย padding ล่างของเนื้อหากับตำแหน่ง toast ตามไปด้วย
    (ตรวจจาก script tag ไม่ใช่ hostname เพื่อให้เครื่อง dev ที่ไม่มี badge ไม่โดนยก nav) */
-body.has-nf-badge #bottom-nav { bottom: 46px; }
-body.has-nf-badge #app-main { padding-bottom: calc(var(--bnav-h) + 46px + var(--sp-6)); }
-body.has-nf-badge #toast-host { bottom: calc(var(--bnav-h) + 46px + var(--sp-3)); }
+body.has-nf-badge #bottom-nav { bottom: 56px; }
+body.has-nf-badge #app-main { padding-bottom: calc(var(--bnav-h) + 56px + var(--sp-6)); }
+body.has-nf-badge #toast-host { bottom: calc(var(--bnav-h) + 56px + var(--sp-3)); }
 
 /* bottom nav: เป้าสัมผัสไม่ต่ำกว่า 46px, สถานะ active มีพื้นหลังรองรับ
    (ไม่พึ่งสีอย่างเดียว เพื่อผู้ใช้ที่แยกสีไม่ได้), ป้ายชื่อยาวให้ตัดด้วย ellipsis
