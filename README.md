@@ -49,6 +49,8 @@ python3 -m http.server 8765
 - `docs/ADDING-CONTENT.md` — คู่มือเพิ่มมาตรา/เหตุการณ์/ข้อสอบ/ศัพท์
 - `docs/COVERAGE.md` — รายงานความครอบคลุมและรายการที่ต้องตรวจสอบเพิ่ม
 - `tools/REDACTIONS.md` — บันทึกการปิดชื่อบุคคลใน `tools/raw/` ก่อนเผยแพร่สาธารณะ
+- `tools/CORRECTIONS.md` — บันทึกทุกการแก้ไขตัวบทใน `tools/raw/` พร้อมเหตุผลและหลักฐาน
+- `docs/ALT-SOURCE-DIFFS.md` — รายงานเทียบตัวบทกับแหล่งข้อมูลอิสระ (สร้างอัตโนมัติ)
 - `LICENSE` — สัญญาอนุญาต MIT สำหรับโค้ด พร้อมหมายเหตุว่าส่วนใดไม่อยู่ใต้สัญญานี้
 
 ## คำสั่งที่ใช้บ่อย
@@ -56,6 +58,8 @@ python3 -m http.server 8765
 ```bash
 node tools/build-data.mjs      # สร้าง data/laws/*.js จาก raw + รวม annotations
 node tools/validate.mjs        # ตรวจทั้งโปรเจกต์
+node tools/check-annotations.mjs # ตรวจคำอธิบายเทียบกับตัวบท/ฎีกาดิบ (ต้องผ่านก่อน deploy)
+node tools/crosscheck-alt-source.mjs # เทียบตัวบทกับแหล่งข้อมูลอิสระ → docs/ALT-SOURCE-DIFFS.md
 node tools/show.mjs pc:288     # อ่านตัวบท + ฎีกาจริง
 bash tools/uitest.sh           # โหลดทุก route ด้วย headless Chrome
 node tools/make-coverage.mjs   # สร้าง docs/COVERAGE.md ใหม่

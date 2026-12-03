@@ -6,3 +6,6 @@ dist/
 
 .DS_Store
 node_modules/
+
+# Cache สำหรับ tools/crosscheck-alt-source.mjs (dataset จากแหล่งเทียบ — ดึงใหม่ได้เสมอ)
+.cache/
