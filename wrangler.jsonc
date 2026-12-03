@@ -1,0 +1,29 @@
+{
+  // รองรับทั้ง Cloudflare Workers (static assets) และ Cloudflare Pages จากไฟล์ config เดียว
+  // เพราะ Cloudflare กำลังยุบ Pages เข้าไปใน Workers และ UI ของทั้งสอง flow ถามคนละอย่าง:
+  //   • Workers  → อ่าน "assets.directory"  และใช้ Deploy command (ไม่มีช่อง Build output directory)
+  //   • Pages    → อ่าน "pages_build_output_dir"
+  // ใส่ไว้ทั้งคู่เพื่อไม่ต้องสนว่าผู้ใช้จะเข้าทางไหน
+  //
+  // คำสั่ง build อยู่ในนี้ด้วย เพื่อให้เหมือนกันทั้งบน dashboard และบนเครื่อง dev
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lawsense",
+  "compatibility_date": "2026-12-03",
+
+  "build": {
+    // ไม่ต้อง npm install — tools/ ใช้เฉพาะโมดูล built-in ของ Node
+    // และ data/laws/*.js ถูก commit ไว้แล้ว จึงไม่ต้องรัน build-data.mjs
+    "command": "node tools/prep-dist.mjs"
+  },
+
+  "assets": {
+    // dist/ เท่านั้น — ห้ามชี้ไปที่ root ของ repo เพราะจะเผยแพร่ tools/, docs/
+    // และ harness ทดสอบ (drive.html, probe.html, skeleton-test.html) ออกไปเป็นสาธารณะ
+    "directory": "./dist"
+    // จงใจไม่ตั้ง not_found_handling เป็น single-page-application:
+    // เว็บนี้ใช้ hash routing (#/law/pc/288) จึงไม่ต้องการ fallback และ
+    // การคง 404 ไว้ทำให้ตรวจได้ว่าไฟล์ที่ไม่ควรเผยแพร่ (เช่น /tools/) ไม่หลุดออกไปจริง
+  },
+
+  "pages_build_output_dir": "./dist"
+}
